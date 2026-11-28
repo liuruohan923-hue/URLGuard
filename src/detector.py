@@ -10,6 +10,7 @@ from typing import Any
 
 from src.features import (
     default_brands,
+    default_hosting,
     default_keywords,
     default_shorteners,
     default_tlds,
@@ -41,6 +42,7 @@ class URLRuleDetector:
         tlds_path = _resolve_wordlist(wordlists.get("suspicious_tlds"))
         shorts_path = _resolve_wordlist(wordlists.get("url_shorteners"))
         keywords_path = _resolve_wordlist(wordlists.get("keywords"))
+        hosting_path = _resolve_wordlist(wordlists.get("free_hosting"))
 
         self.brands = load_wordlist(brands_path) if brands_path else default_brands()
         self.tlds = (
@@ -50,6 +52,11 @@ class URLRuleDetector:
             load_wordlist(shorts_path, strip_dot=True)
             if shorts_path
             else default_shorteners()
+        )
+        self.hosting = (
+            load_wordlist(hosting_path, strip_dot=True)
+            if hosting_path
+            else default_hosting()
         )
         if keywords_path and keywords_path.is_file():
             self.keywords = tuple(sorted(load_wordlist(keywords_path)))
@@ -62,6 +69,7 @@ class URLRuleDetector:
             brands=self.brands,
             tlds=self.tlds,
             shorteners=self.shorteners,
+            hosting=self.hosting,
             keywords=self.keywords,
         )
 

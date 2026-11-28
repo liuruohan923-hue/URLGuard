@@ -10,6 +10,7 @@ wordlists:
   suspicious_tlds: config/suspicious_tlds.txt
   url_shorteners: config/url_shorteners.txt
   keywords: config/suspicious_keywords.txt
+  free_hosting: config/free_hosting.txt
 
 # Each rule:
 #   name / description / weight / feature
@@ -128,4 +129,11 @@ rules:
     op: ">"
     value: 0.20
     weight: 10
+    enabled: true
+
+  - name: free_hosting
+    description: "托管在免费建站平台上的子域名，近年钓鱼高发区"
+    feature: is_free_hosting
+    when: true
+    weight: 15
     enabled: true

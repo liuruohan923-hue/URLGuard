@@ -77,7 +77,7 @@ class TestLoadRealConfig(unittest.TestCase):
     def test_shipped_yaml_loads(self) -> None:
         config = load_rules_config()
         self.assertGreaterEqual(len(config["rules"]), 10)
-        self.assertLessEqual(len(config["rules"]), 15)
+        self.assertLessEqual(len(config["rules"]), 16)
         features_used = {rule["feature"] for rule in config["rules"]}
         self.assertEqual(len(features_used), len(config["rules"]))
 

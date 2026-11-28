@@ -18,6 +18,7 @@ from src.features import (
     host_is_ip,
     https_in_hostname_anomaly,
     hyphen_count,
+    is_free_hosting,
     is_url_shortener,
     load_wordlist,
     path_length,
@@ -30,6 +31,7 @@ from src.features import (
 BRANDS = {"paypal", "apple", "google"}
 TLDS = {"tk", "xyz", "top", "icu", "click"}
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co"}
+HOSTING = {"vercel.app", "github.io", "netlify.app"}
 
 
 class TestUrlLength(unittest.TestCase):
@@ -170,6 +172,17 @@ class TestUrlShortener(unittest.TestCase):
         self.assertFalse(is_url_shortener("https://example.com/x", SHORTENERS))
 
 
+class TestFreeHosting(unittest.TestCase):
+    def test_subdomain_of_platform(self) -> None:
+        self.assertTrue(is_free_hosting("https://xxx.vercel.app/login", HOSTING))
+
+    def test_apex_platform(self) -> None:
+        self.assertTrue(is_free_hosting("https://vercel.app", HOSTING))
+
+    def test_unrelated_domain(self) -> None:
+        self.assertFalse(is_free_hosting("https://paypal.com", HOSTING))
+
+
 class TestHttps(unittest.TestCase):
     def test_https_scheme(self) -> None:
         self.assertTrue(uses_https("https://example.com"))
@@ -199,6 +212,7 @@ class TestExtractAllFeatures(unittest.TestCase):
         "digit_ratio",
         "has_suspicious_tld",
         "is_url_shortener",
+        "is_free_hosting",
         "uses_https",
         "https_in_hostname_anomaly",
     }
@@ -209,6 +223,7 @@ class TestExtractAllFeatures(unittest.TestCase):
             brands=BRANDS,
             tlds=TLDS,
             shorteners=SHORTENERS,
+            hosting=HOSTING,
             keywords=("login",),
         )
         self.assertEqual(set(feats), self.EXPECTED_KEYS)

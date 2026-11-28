@@ -85,6 +85,10 @@ def default_shorteners() -> frozenset[str]:
     return load_wordlist(CONFIG_DIR / "url_shorteners.txt", strip_dot=True)
 
 
+def default_hosting() -> frozenset[str]:
+    return load_wordlist(CONFIG_DIR / "free_hosting.txt", strip_dot=True)
+
+
 def default_keywords() -> tuple[str, ...]:
     path = CONFIG_DIR / "suspicious_keywords.txt"
     if path.is_file():
@@ -265,6 +269,20 @@ def is_url_shortener(url: str, shorteners: AbstractSet[str] | Iterable[str]) -> 
     return False
 
 
+def is_free_hosting(url: str, hosting: AbstractSet[str] | Iterable[str]) -> bool:
+    """True if the hostname is a free-hosting platform or a subdomain of one."""
+    host = _hostname(url)
+    if not host:
+        return False
+    for raw in hosting:
+        suffix = raw.lower().lstrip(".")
+        if not suffix:
+            continue
+        if host == suffix or host.endswith("." + suffix):
+            return True
+    return False
+
+
 def brand_mismatch(url: str, brands: AbstractSet[str] | Iterable[str]) -> bool:
     """True if a brand name appears in the URL but the registrable SLD is not that brand.
 
@@ -298,6 +316,7 @@ def extract_all_features(
     brands: AbstractSet[str] | Iterable[str] | None = None,
     tlds: AbstractSet[str] | Iterable[str] | None = None,
     shorteners: AbstractSet[str] | Iterable[str] | None = None,
+    hosting: AbstractSet[str] | Iterable[str] | None = None,
     keywords: Sequence[str] | None = None,
 ) -> dict[str, int | float | bool]:
     """Return the full feature vector used by the rule engine."""
@@ -307,6 +326,9 @@ def extract_all_features(
     tld_set: AbstractSet[str] = frozenset(tlds) if tlds is not None else default_tlds()
     short_set: AbstractSet[str] = (
         frozenset(shorteners) if shorteners is not None else default_shorteners()
+    )
+    hosting_set: AbstractSet[str] = (
+        frozenset(hosting) if hosting is not None else default_hosting()
     )
     keyword_list: Sequence[str] = (
         keywords if keywords is not None else default_keywords()
@@ -326,6 +348,7 @@ def extract_all_features(
         "digit_ratio": digit_ratio(url),
         "has_suspicious_tld": has_suspicious_tld(url, tld_set),
         "is_url_shortener": is_url_shortener(url, short_set),
+        "is_free_hosting": is_free_hosting(url, hosting_set),
         "uses_https": uses_https(url),
         "https_in_hostname_anomaly": https_in_hostname_anomaly(url),
     }
