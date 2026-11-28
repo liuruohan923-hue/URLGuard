@@ -1,0 +1,33 @@
+# Brand names commonly impersonated in phishing URLs.
+# Matching is case-insensitive substring; official SLD must equal the brand.
+paypal
+apple
+google
+microsoft
+amazon
+facebook
+instagram
+netflix
+ebay
+chase
+wellsfargo
+alipay
+taobao
+binance
+coinbase
+dropbox
+adobe
+steam
+whatsapp
+linkedin
+twitter
+github
+icloud
+outlook
+walmart
+visa
+mastercard
+americanexpress
+dhl
+fedex
+ups

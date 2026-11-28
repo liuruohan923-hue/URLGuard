@@ -1,0 +1,19 @@
+# Suspicious lexical tokens. Substring match, case-insensitive.
+login
+verify
+secure
+account
+update
+confirm
+bank
+signin
+sign-in
+wp-admin
+password
+webscr
+billing
+wallet
+recover
+unlock
+credential
+authenticate
