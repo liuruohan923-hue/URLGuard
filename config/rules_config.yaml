@@ -136,4 +136,4 @@ rules:
     feature: is_free_hosting
     when: true
     weight: 15
-    enabled: false
+    enabled: true
