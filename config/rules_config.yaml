@@ -3,7 +3,7 @@
 # Score is the sum of weights of triggered rules.
 # Label = phishing if score >= threshold, else legitimate.
 
-threshold: 25.0
+threshold: 20.0
 
 wordlists:
   brands: config/brands.txt
