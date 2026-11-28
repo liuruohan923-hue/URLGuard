@@ -137,6 +137,15 @@ class TestBrandMismatch(unittest.TestCase):
     def test_ip_host_with_brand(self) -> None:
         self.assertTrue(brand_mismatch("http://192.168.1.1/paypal/login", BRANDS))
 
+    def test_official_cdn_substring_is_not_mismatch(self) -> None:
+        self.assertFalse(brand_mismatch("https://dropboxstatic.com/", {"dropbox"}))
+
+    def test_compound_ccTLD_is_not_mismatch(self) -> None:
+        self.assertFalse(brand_mismatch("https://google.com.py/", {"google"}))
+
+    def test_hyphenated_spoof_still_mismatch(self) -> None:
+        self.assertTrue(brand_mismatch("http://paypal-secure.xyz/login", {"paypal"}))
+
 
 class TestDigitRatio(unittest.TestCase):
     def test_no_digits(self) -> None:

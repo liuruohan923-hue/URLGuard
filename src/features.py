@@ -33,6 +33,27 @@ _COMPOUND_SUFFIXES = frozenset(
         "com.hk",
         "com.tw",
         "co.za",
+        "com.py",
+        "com.pr",
+        "co.ve",
+        "com.ve",
+        "com.pk",
+        "co.id",
+        "com.co",
+        "com.ng",
+        "co.ke",
+        "com.my",
+        "com.tr",
+        "co.il",
+        "com.sg",
+        "co.th",
+        "com.vn",
+        "com.ph",
+        "com.pe",
+        "com.ec",
+        "com.uy",
+        "com.ar",
+        "co.cr",
     }
 )
 
@@ -287,7 +308,8 @@ def brand_mismatch(url: str, brands: AbstractSet[str] | Iterable[str]) -> bool:
     """True if a brand name appears in the URL but the registrable SLD is not that brand.
 
     ``https://www.paypal.com/...`` → False (SLD is paypal).
-    ``http://paypal-secure.xyz/login`` → True.
+    ``https://dropboxstatic.com/`` → False (SLD contains the brand; official CDN).
+    ``http://paypal-secure.xyz/login`` → True (hyphenated SLD is not treated as official).
     """
     brand_set = {b.lower() for b in brands}
     if not brand_set:
@@ -300,6 +322,10 @@ def brand_mismatch(url: str, brands: AbstractSet[str] | Iterable[str]) -> bool:
         if brand not in lowered:
             continue
         if sld == brand:
+            continue
+        # Official CDN / affiliate hosts concatenate the brand into one label
+        # (dropboxstatic, aboutamazon). Hyphenated spoofs like paypal-secure stay mismatches.
+        if brand in sld and "-" not in sld:
             continue
         return True
     return False
