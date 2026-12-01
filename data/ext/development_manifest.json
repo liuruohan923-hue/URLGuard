@@ -1,0 +1,66 @@
+{
+  "snapshot": "2026-12-01",
+  "status": "provisional_pending_member3_test_domain_overlap_check",
+  "labels": {
+    "0": "normal control"
+  },
+  "seed": 20261128,
+  "public_suffix_list": {
+    "version": "2026-11-27_12-48-40_UTC",
+    "commit": "73edc270543c9a079e6a21f310adc5744ee7c20d",
+    "sha256": "e2ec22b08f0ea2104c850e8d52be113ec3729621696356b7436e96ca67ec6837"
+  },
+  "datasets": {
+    "train_ext": {
+      "csv": "train_ext.csv",
+      "sha256": "add83f7deb8f4236112bcefb5fe5dda101b3e74437ce215c74c02781d8e07e1e",
+      "metadata_csv": "train_ext_pages.csv",
+      "metadata_sha256": "b2c00f55014f4ce7c641d6bf01e9616629da21966b348600571b6f847b860610",
+      "rows": 1008,
+      "normal": 1008,
+      "phishing": 0,
+      "site_groups": 678,
+      "paired_homepage_login_groups": 212,
+      "by_page_type": {
+        "login": 271,
+        "non_root_untyped": 71,
+        "homepage": 212,
+        "change_password": 454
+      },
+      "by_source": {
+        "sso_homepage_login_pairs": 483,
+        "legitphish": 71,
+        "apple_change_password": 454
+      },
+      "non_www_subdomain": 320,
+      "site_group_overlap_with_original_train": 0,
+      "site_group_overlap_with_original_val": 0
+    },
+    "val_ext": {
+      "csv": "val_ext.csv",
+      "sha256": "e19e9d497ea9df345ff27f3faa094040d290e4ca911f78505e22d7de843a4aef",
+      "metadata_csv": "val_ext_pages.csv",
+      "metadata_sha256": "ae4510fd3bdb5b2b0a246ca96ba10f4af4457ded862fac13972708f0a90c1416",
+      "rows": 345,
+      "normal": 345,
+      "phishing": 0,
+      "site_groups": 226,
+      "paired_homepage_login_groups": 71,
+      "by_page_type": {
+        "non_root_untyped": 21,
+        "login": 99,
+        "change_password": 154,
+        "homepage": 71
+      },
+      "by_source": {
+        "legitphish": 21,
+        "sso_homepage_login_pairs": 170,
+        "apple_change_password": 154
+      },
+      "non_www_subdomain": 103,
+      "site_group_overlap_with_original_train": 0,
+      "site_group_overlap_with_original_val": 0
+    }
+  },
+  "train_val_site_group_overlap": 0
+}

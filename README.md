@@ -45,7 +45,7 @@ URLGuard/
 │   ├── suspicious_tlds.txt
 │   ├── url_shorteners.txt
 │   └── suspicious_keywords.txt
-├── data/                # 组员数据集放这里；*.csv 默认不进 git
+├── data/                # 组内数据与已发布的扩充开发集
 ├── tests/
 ├── requirements.txt
 └── README.md
@@ -145,7 +145,7 @@ python -m src.detector "https://example.com/"
 
 ## 数据格式要求
 
-本仓库 **不附带真实钓鱼数据集**。组员提供的文件放到 `data/`。`data/*.csv` 已被 gitignore，避免把大体量或含敏感样本的语料推进 GitHub。
+组内主数据集通过小组渠道共享，下载后放到 `data/`。本仓库的 [扩充开发集](data/ext/README.md) 提供公开来源的正常训练和验证对照。[成员 2 训练方案](docs/member2-training-plan.md) 说明 AI-v1、AI-v2 和冻结评估的步骤。
 
 最低格式：
 
@@ -230,7 +230,7 @@ python src/evaluate.py data/dataset.csv --config config/rules_config.yaml
 不要提交：
 
 - `.venv/`、`__pycache__/`、`.DS_Store`
-- `data/*.csv` 及压缩包（用网盘 / 课程平台共享，README 只写文件名与列格式）
+- 组内主数据、封存测试集和原始语料压缩包使用组内渠道共享。公开的正常扩充开发集可按 `.gitignore` 中明确列出的文件提交。
 - API Key、账号、未授权的活体钓鱼样本若课程有合规要求则按课程规定处理
 
 AI 方法建议另开目录（如 `src_ml/`）或独立仓库，避免和规则引擎缠在同一个提交里。若放在本仓库，使用 `feat/ml-<模型>` 分支，评估仍调用同一 `data_loader.py` 读测试集。
