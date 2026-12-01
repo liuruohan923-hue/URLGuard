@@ -14,6 +14,7 @@ from dashboard.inspection import inspect_features
 from src.detector import URLRuleDetector
 from src.features import _ensure_scheme
 from src.rule_v2 import RuleV2Detector
+from src.rule_v3 import RuleV3Detector
 from src_ml.model import phishing_scores
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ MODEL_RUNS = {
         "v3": ("member2-v3/mixed-run", ("methods", "ai_v3_rf"), None),
     },
 }
-RULE_TYPES = {"v1": URLRuleDetector, "v2": RuleV2Detector}
+RULE_TYPES = {"v1": URLRuleDetector, "v2": RuleV2Detector, "v3": RuleV3Detector}
 DEFAULT_VERSIONS = {"rules": "v2", "lr": "v3", "rf": "v3"}
 MAX_URL = 4096
 
