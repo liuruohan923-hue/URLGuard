@@ -1,6 +1,15 @@
-# Datasets (large / shared files live here; do not commit)
+# Group datasets and holdouts are kept outside version control.
 data/*
 !data/.gitkeep
+!data/ext/
+data/ext/*
+!data/ext/train_ext.csv
+!data/ext/train_ext_pages.csv
+!data/ext/val_ext.csv
+!data/ext/val_ext_pages.csv
+!data/ext/development_manifest.json
+!data/ext/README.md
+!data/ext/Apple-LICENSE.md
 
 # Python
 __pycache__/

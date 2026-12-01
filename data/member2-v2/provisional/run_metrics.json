@@ -1,0 +1,433 @@
+{
+  "scope": "development validation",
+  "extension_manifest_status": "provisional_pending_member3_test_domain_overlap_check",
+  "inputs": {
+    "v1_run_sha256": "176537429f8cac9af7e93e6a9bdac01e369a773b5fd66d96aeeeeb67557d231c",
+    "extension_manifest_sha256": "490d426151720a19f97b8d7650e4a18c8cded6bf0e51228e1e3cf43c1cc86e4d",
+    "original": {
+      "train": {
+        "name": "train.csv",
+        "rows": 3600,
+        "sha256": "68ffd895bf102f3b37a4ae32aa980431b873b201a3e8abec1ecce5f1ab126ac2"
+      },
+      "validation": {
+        "name": "val.csv",
+        "rows": 1200,
+        "sha256": "c97b7b6fd17eae592524545754e76e37e52c6814dac5b8aee7eedfaf42d0ae9c"
+      }
+    },
+    "extension_development": {
+      "train_ext": {
+        "csv": "train_ext.csv",
+        "sha256": "add83f7deb8f4236112bcefb5fe5dda101b3e74437ce215c74c02781d8e07e1e",
+        "metadata_csv": "train_ext_pages.csv",
+        "metadata_sha256": "b2c00f55014f4ce7c641d6bf01e9616629da21966b348600571b6f847b860610",
+        "rows": 1008,
+        "normal": 1008,
+        "phishing": 0,
+        "site_groups": 678,
+        "paired_homepage_login_groups": 212,
+        "by_page_type": {
+          "login": 271,
+          "non_root_untyped": 71,
+          "homepage": 212,
+          "change_password": 454
+        },
+        "by_source": {
+          "sso_homepage_login_pairs": 483,
+          "legitphish": 71,
+          "apple_change_password": 454
+        },
+        "non_www_subdomain": 320,
+        "site_group_overlap_with_original_train": 0,
+        "site_group_overlap_with_original_val": 0
+      },
+      "val_ext": {
+        "csv": "val_ext.csv",
+        "sha256": "e19e9d497ea9df345ff27f3faa094040d290e4ca911f78505e22d7de843a4aef",
+        "metadata_csv": "val_ext_pages.csv",
+        "metadata_sha256": "ae4510fd3bdb5b2b0a246ca96ba10f4af4457ded862fac13972708f0a90c1416",
+        "rows": 345,
+        "normal": 345,
+        "phishing": 0,
+        "site_groups": 226,
+        "paired_homepage_login_groups": 71,
+        "by_page_type": {
+          "non_root_untyped": 21,
+          "login": 99,
+          "change_password": 154,
+          "homepage": 71
+        },
+        "by_source": {
+          "legitphish": 21,
+          "sso_homepage_login_pairs": 170,
+          "apple_change_password": 154
+        },
+        "non_www_subdomain": 103,
+        "site_group_overlap_with_original_train": 0,
+        "site_group_overlap_with_original_val": 0
+      }
+    }
+  },
+  "environment": {
+    "python": "3.11.15",
+    "python_hash_seed": "0",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "pyyaml": "6.0.4",
+    "joblib": "1.6.0"
+  },
+  "code_and_config_sha256": {
+    "src/features.py": "d64b23657f536a68c56e54a6cb3f8ffb023479c86b14e70e3e77d69283ef0d11",
+    "src/detector.py": "d20ca7f1fced6959b6aac39977ec70716a179b06108318d56398104126dc48be",
+    "src_ml/model.py": "5c1f8888364e2e24c02ca7cf7e9b3717f51f66e176124b94404cd8e46405c7ac",
+    "config/brands.txt": "d06a4e2274ac361f45303280718a9a600e5fc132881fe341f30bd22389adf08d",
+    "config/free_hosting.txt": "f448def790e5d8cc4a944881cdc61c271f37fd2b76495236663464b33f4f5fe5",
+    "config/suspicious_keywords.txt": "c23c0c281d44b38852a1241a370b7b5822d481dd65a88d0d1de8d62925611810",
+    "config/suspicious_tlds.txt": "8883b4ec2c0e2f5e4dc715cfade5e4e09dac6139ec412751d20b0120aaa145e5",
+    "config/url_shorteners.txt": "3db78f9d33e66ebcd1a2f87a9b8f23ca7afedbc16c1c6c2e81c50319255e9e3e",
+    "config/rules_config.yaml": "4f4b00e4cde8484c73eac51053fdc2a2196c5d5c5a1045acd070c113a8a2a320",
+    "src_ml/train_v2.py": "43a604f2f79729b31badaef74767ad6dd70f8e96c192dc88c3292fd492b8c777",
+    "src/rule_v2.py": "7522b211e2ab5c308083327f2379e924dc9e8175f6afac1a900da4d04a1c07d5",
+    "src/rules.py": "cc9e59ef970fa431619d59936a6cbfd9b4c3a7352ce602da6a9696c71726b664",
+    "src/evaluate.py": "47d9982251d3b4905483e48d0b48b01e8e014c5f3f15b0988cce67700943c392",
+    "config/rules_v2.yaml": "193d9db28b21d59e0d676505a8b39f66c6293b2f78b34399a87bb1c72b9623d8"
+  },
+  "rule_configs": {
+    "rule_v1": "config/rules_config.yaml",
+    "rule_v2": "config/rules_v2.yaml"
+  },
+  "ai_v2_rf": {
+    "model": "random_forest_v2.joblib",
+    "model_sha256": "18e63b22fcdbb391f4e33dd7acf301898d80522feddeef77509e4cbaec06b610",
+    "parameters": {
+      "n_estimators": 200,
+      "random_state": 20261128,
+      "max_depth": null,
+      "min_samples_leaf": 3,
+      "n_jobs": 1
+    },
+    "training_rows": 4608,
+    "training_normal": 2808,
+    "training_phishing": 1800,
+    "selection": {
+      "max_original_fp": 6,
+      "target_original_tp": 550,
+      "met_v1_recall_under_fp_budget": false,
+      "policy": "minimize login FP subject to both constraints; otherwise maximize original TP under FP budget"
+    }
+  },
+  "methods": {
+    "rule_v1": {
+      "threshold": 20.0,
+      "original_validation": {
+        "accuracy": 0.7291666666666666,
+        "precision": 0.9790940766550522,
+        "recall": 0.4683333333333333,
+        "f1": 0.6335963923337091,
+        "fpr": 0.01,
+        "tn": 594,
+        "fp": 6,
+        "fn": 319,
+        "tp": 281,
+        "n": 1200,
+        "n_phishing": 600,
+        "n_legitimate": 600,
+        "homepage_shaped_phishing": {
+          "n": 262,
+          "tp": 110,
+          "recall": 0.4198473282442748
+        }
+      },
+      "extension_validation": {
+        "all": {
+          "n": 345,
+          "fp": 10,
+          "fpr": 0.028985507246376812
+        },
+        "change_password": {
+          "n": 154,
+          "fp": 5,
+          "fpr": 0.032467532467532464
+        },
+        "homepage": {
+          "n": 71,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "login": {
+          "n": 99,
+          "fp": 1,
+          "fpr": 0.010101010101010102
+        },
+        "non_root_untyped": {
+          "n": 21,
+          "fp": 4,
+          "fpr": 0.19047619047619047
+        },
+        "non_www_subdomain": {
+          "n": 103,
+          "fp": 1,
+          "fpr": 0.009708737864077669
+        }
+      },
+      "val_predictions": {
+        "file": "val_predictions_rule_v1.csv",
+        "sha256": "6162382b5122a97aaed74bc5e23cb71e6adba16d7cecaf0c8fbfb565e0b34f10"
+      },
+      "val_ext_predictions": {
+        "file": "val_ext_predictions_rule_v1.csv",
+        "sha256": "477480d3e83ef3290fac21b126df865c1bb66fb8f2483f4efcc6bb4a86601055"
+      }
+    },
+    "rule_v2": {
+      "threshold": 20.0,
+      "original_validation": {
+        "accuracy": 0.8058333333333333,
+        "precision": 0.9841688654353562,
+        "recall": 0.6216666666666667,
+        "f1": 0.7620020429009193,
+        "fpr": 0.01,
+        "tn": 594,
+        "fp": 6,
+        "fn": 227,
+        "tp": 373,
+        "n": 1200,
+        "n_phishing": 600,
+        "n_legitimate": 600,
+        "homepage_shaped_phishing": {
+          "n": 262,
+          "tp": 188,
+          "recall": 0.7175572519083969
+        }
+      },
+      "extension_validation": {
+        "all": {
+          "n": 345,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "change_password": {
+          "n": 154,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "homepage": {
+          "n": 71,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "login": {
+          "n": 99,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "non_root_untyped": {
+          "n": 21,
+          "fp": 0,
+          "fpr": 0.0
+        },
+        "non_www_subdomain": {
+          "n": 103,
+          "fp": 0,
+          "fpr": 0.0
+        }
+      },
+      "val_predictions": {
+        "file": "val_predictions_rule_v2.csv",
+        "sha256": "ca6cb666c245caf7f7d3286db75622b1bf10e2789e9604a63b70cbdb32c91f4f"
+      },
+      "val_ext_predictions": {
+        "file": "val_ext_predictions_rule_v2.csv",
+        "sha256": "0872909254480c0ed486ecc2463c12cac46680b4ef3887b2d7fb652d8a78fc5a"
+      }
+    },
+    "ai_v1_rf": {
+      "threshold": 0.5976774050602696,
+      "original_validation": {
+        "accuracy": 0.9541666666666667,
+        "precision": 0.990990990990991,
+        "recall": 0.9166666666666666,
+        "f1": 0.9523809523809523,
+        "fpr": 0.008333333333333333,
+        "tn": 595,
+        "fp": 5,
+        "fn": 50,
+        "tp": 550,
+        "n": 1200,
+        "n_phishing": 600,
+        "n_legitimate": 600,
+        "homepage_shaped_phishing": {
+          "n": 262,
+          "tp": 213,
+          "recall": 0.8129770992366412
+        }
+      },
+      "extension_validation": {
+        "all": {
+          "n": 345,
+          "fp": 296,
+          "fpr": 0.8579710144927536
+        },
+        "change_password": {
+          "n": 154,
+          "fp": 154,
+          "fpr": 1.0
+        },
+        "homepage": {
+          "n": 71,
+          "fp": 26,
+          "fpr": 0.36619718309859156
+        },
+        "login": {
+          "n": 99,
+          "fp": 95,
+          "fpr": 0.9595959595959596
+        },
+        "non_root_untyped": {
+          "n": 21,
+          "fp": 21,
+          "fpr": 1.0
+        },
+        "non_www_subdomain": {
+          "n": 103,
+          "fp": 97,
+          "fpr": 0.941747572815534
+        }
+      },
+      "val_predictions": {
+        "file": "val_predictions_ai_v1_rf.csv",
+        "sha256": "a4ee77f0ac6bd20f5949ca0302f8a58b16e4d02d6752393db77fd40cae2e9c3e"
+      },
+      "val_ext_predictions": {
+        "file": "val_ext_predictions_ai_v1_rf.csv",
+        "sha256": "2bc7d21899a537400953d28fa3c8fbfac7bae472444900738d528849372b63d1"
+      }
+    },
+    "ai_v1_lr": {
+      "threshold": 0.6304433688490793,
+      "original_validation": {
+        "accuracy": 0.92,
+        "precision": 0.9883720930232558,
+        "recall": 0.85,
+        "f1": 0.9139784946236559,
+        "fpr": 0.01,
+        "tn": 594,
+        "fp": 6,
+        "fn": 90,
+        "tp": 510,
+        "n": 1200,
+        "n_phishing": 600,
+        "n_legitimate": 600,
+        "homepage_shaped_phishing": {
+          "n": 262,
+          "tp": 209,
+          "recall": 0.7977099236641222
+        }
+      },
+      "extension_validation": {
+        "all": {
+          "n": 345,
+          "fp": 241,
+          "fpr": 0.6985507246376812
+        },
+        "change_password": {
+          "n": 154,
+          "fp": 127,
+          "fpr": 0.8246753246753247
+        },
+        "homepage": {
+          "n": 71,
+          "fp": 31,
+          "fpr": 0.43661971830985913
+        },
+        "login": {
+          "n": 99,
+          "fp": 66,
+          "fpr": 0.6666666666666666
+        },
+        "non_root_untyped": {
+          "n": 21,
+          "fp": 17,
+          "fpr": 0.8095238095238095
+        },
+        "non_www_subdomain": {
+          "n": 103,
+          "fp": 60,
+          "fpr": 0.5825242718446602
+        }
+      },
+      "val_predictions": {
+        "file": "val_predictions_ai_v1_lr.csv",
+        "sha256": "27fda22ce67f04a1c4ed8de88e1436964a8f784946399f6592e3aabce4b2ce48"
+      },
+      "val_ext_predictions": {
+        "file": "val_ext_predictions_ai_v1_lr.csv",
+        "sha256": "9aeeb9b31205e8f28eb3ae9f81f9afb16466607bf749c9285e8386bfbb5c9d18"
+      }
+    },
+    "ai_v2_rf": {
+      "threshold": 0.5074144840463128,
+      "original_validation": {
+        "accuracy": 0.9441666666666667,
+        "precision": 0.990791896869245,
+        "recall": 0.8966666666666666,
+        "f1": 0.9413823272090989,
+        "fpr": 0.008333333333333333,
+        "tn": 595,
+        "fp": 5,
+        "fn": 62,
+        "tp": 538,
+        "n": 1200,
+        "n_phishing": 600,
+        "n_legitimate": 600,
+        "homepage_shaped_phishing": {
+          "n": 262,
+          "tp": 218,
+          "recall": 0.8320610687022901
+        }
+      },
+      "extension_validation": {
+        "all": {
+          "n": 345,
+          "fp": 32,
+          "fpr": 0.0927536231884058
+        },
+        "change_password": {
+          "n": 154,
+          "fp": 13,
+          "fpr": 0.08441558441558442
+        },
+        "homepage": {
+          "n": 71,
+          "fp": 3,
+          "fpr": 0.04225352112676056
+        },
+        "login": {
+          "n": 99,
+          "fp": 7,
+          "fpr": 0.0707070707070707
+        },
+        "non_root_untyped": {
+          "n": 21,
+          "fp": 9,
+          "fpr": 0.42857142857142855
+        },
+        "non_www_subdomain": {
+          "n": 103,
+          "fp": 5,
+          "fpr": 0.04854368932038835
+        }
+      },
+      "val_predictions": {
+        "file": "val_predictions_ai_v2_rf.csv",
+        "sha256": "ca03f59498ab7294736d37339ca16dbefd7544091077b7d5516f04d9d1671346"
+      },
+      "val_ext_predictions": {
+        "file": "val_ext_predictions_ai_v2_rf.csv",
+        "sha256": "23dc6c464e67a82f785367088044729badbbca560f899b0745fe7516c00a59f1"
+      }
+    }
+  }
+}

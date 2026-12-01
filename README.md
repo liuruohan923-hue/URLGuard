@@ -1,6 +1,14 @@
 # URLGuard
 
-课程研究项目的 **规则-based 恶意网址 / 钓鱼网站检测 baseline**。系统**不访问网页、不下载 HTML**，只根据 URL 字符串提取可解释特征，用人工规则加权打分，输出风险评分、判定标签，以及本次触发了哪些规则。后续机器学习 / 深度学习方法应在**同一份测试 CSV** 上与本仓库对比。
+课程研究项目，通过 URL 字符串检测钓鱼网站。当前实现包含两版人工规则和两版随机森林，另有字符 TF-IDF 加逻辑回归作为补充对照。所有方法在本地读取 URL 文本。
+
+## 当前进度
+
+- [训练看板](docs/training-dashboard.html)汇总原验证集、扩充验证集和按网址形态分组的钓鱼检出结果。下载 HTML 后可直接在浏览器打开。
+- [v2 开发验证记录](docs/member2-v2-results.md)包含模型和规则改动、验证结果及复现命令。
+- [扩充数据说明](data/ext/README.md)记录已纳入开发的正常页面及数据来源。扩充快照仍待成员 3 核对与封存测试集的域名隔离。
+
+下文的规则检测示例使用 Rule-v1 的默认配置。
 
 设计原则：
 
@@ -13,7 +21,7 @@
 
 ## 环境搭建
 
-要求：**Python 3.10+**。依赖为标准库 + numpy、pandas、scikit-learn（**只算评估指标，不训练模型**）、PyYAML。
+基础要求为 **Python 3.10+**。使用进度包里的模型或复现当前结果时，建议使用 Python 3.11，并从 `requirements-models.txt` 安装训练时的核心依赖版本。
 
 ```bash
 git clone <本仓库 URL>
@@ -45,7 +53,7 @@ URLGuard/
 │   ├── suspicious_tlds.txt
 │   ├── url_shorteners.txt
 │   └── suspicious_keywords.txt
-├── data/                # 组员数据集放这里；*.csv 默认不进 git
+├── data/                # 组内数据与已发布的扩充开发集
 ├── tests/
 ├── requirements.txt
 └── README.md
@@ -145,7 +153,7 @@ python -m src.detector "https://example.com/"
 
 ## 数据格式要求
 
-本仓库 **不附带真实钓鱼数据集**。组员提供的文件放到 `data/`。`data/*.csv` 已被 gitignore，避免把大体量或含敏感样本的语料推进 GitHub。
+组内主数据集通过小组渠道共享，下载后放到 `data/`。本仓库的 [扩充开发集](data/ext/README.md) 提供公开来源的正常训练和验证对照。[成员 2 训练方案](docs/member2-training-plan.md) 说明 AI-v1、AI-v2 和冻结评估的步骤。
 
 最低格式：
 
@@ -230,7 +238,7 @@ python src/evaluate.py data/dataset.csv --config config/rules_config.yaml
 不要提交：
 
 - `.venv/`、`__pycache__/`、`.DS_Store`
-- `data/*.csv` 及压缩包（用网盘 / 课程平台共享，README 只写文件名与列格式）
+- 组内主数据、封存测试集和原始语料压缩包使用组内渠道共享。公开的正常扩充开发集可按 `.gitignore` 中明确列出的文件提交。
 - API Key、账号、未授权的活体钓鱼样本若课程有合规要求则按课程规定处理
 
 AI 方法建议另开目录（如 `src_ml/`）或独立仓库，避免和规则引擎缠在同一个提交里。若放在本仓库，使用 `feat/ml-<模型>` 分支，评估仍调用同一 `data_loader.py` 读测试集。

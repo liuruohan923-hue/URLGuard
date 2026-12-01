@@ -1,0 +1,131 @@
+# URLGuard Rule-v2. Score is the sum of matching rule weights.
+# Only src.rule_v2 extracts the location-aware features below.
+
+threshold: 20.0
+
+wordlists:
+  brands: config/brands.txt
+  suspicious_tlds: config/suspicious_tlds.txt
+  url_shorteners: config/url_shorteners.txt
+  keywords: config/suspicious_keywords.txt
+  free_hosting: config/free_hosting.txt
+
+rules:
+  - name: ip_host
+    description: "主机名为 IP 地址，钓鱼站点常用此方式隐藏真实域名"
+    feature: host_is_ip
+    when: true
+    weight: 30
+    enabled: true
+
+  - name: at_symbol
+    description: "主机部分含用户信息，可遮挡真正的主机名"
+    feature: has_userinfo
+    when: true
+    weight: 25
+    enabled: true
+
+  - name: brand_spoof
+    description: "URL 含知名品牌词，但注册域名不是该品牌官网"
+    feature: brand_mismatch
+    when: true
+    weight: 30
+    enabled: true
+
+  - name: extra_double_slash
+    description: "路径中出现 '//'，可能是嵌入链接的痕迹"
+    feature: double_slash_in_path
+    when: true
+    weight: 20
+    enabled: true
+
+  - name: suspicious_tld
+    description: "使用廉价或高滥用率顶级域（如 .tk / .xyz / .top）"
+    feature: has_suspicious_tld
+    when: true
+    weight: 20
+    enabled: true
+
+  - name: https_in_hostname
+    description: "域名本身包含 'https' 子串，试图伪造安全连接观感"
+    feature: https_in_hostname_anomaly
+    when: true
+    weight: 20
+    enabled: true
+
+  - name: url_shortener
+    description: "使用 URL 缩短服务，真实目标被隐藏"
+    feature: is_url_shortener
+    when: true
+    weight: 15
+    enabled: true
+
+  - name: no_https
+    description: "未使用 HTTPS，凭证类页面缺少传输加密"
+    feature: uses_https
+    when: false
+    weight: 10
+    enabled: true
+
+  - name: long_url
+    description: "URL 总长度超过 75，钓鱼链接常拼接大量参数或伪装路径"
+    feature: url_length
+    op: ">"
+    value: 75
+    weight: 10
+    enabled: true
+
+  - name: long_domain
+    description: "主机名长度超过 30，可能堆叠品牌词或随机字符"
+    feature: domain_length
+    op: ">"
+    value: 30
+    weight: 10
+    enabled: true
+
+  - name: long_path
+    description: "路径长度超过 50，可能嵌入仿冒子路径"
+    feature: path_length
+    op: ">"
+    value: 50
+    weight: 8
+    enabled: true
+
+  - name: many_subdomains
+    description: "子域名层数不少于 3，常见于 brand.login.evil.tld 一类伪装"
+    feature: subdomain_count
+    op: ">="
+    value: 3
+    weight: 15
+    enabled: true
+
+  - name: many_hyphens
+    description: "主机名含至少 3 个连字符，可能夹带品牌词或仿冒词"
+    feature: hostname_hyphen_count
+    op: ">="
+    value: 3
+    weight: 10
+    enabled: true
+
+  - name: suspicious_keywords
+    description: "主机名中出现至少 2 个凭证或账户类关键词"
+    feature: hostname_keyword_hits
+    op: ">="
+    value: 2
+    weight: 12
+    enabled: true
+
+  - name: high_digit_ratio
+    description: "数字字符占比超过 20%，可能含随机 ID 或 IP 字面量"
+    feature: digit_ratio
+    op: ">"
+    value: 0.20
+    weight: 10
+    enabled: true
+
+  - name: free_hosting
+    description: "主机名是词表中某个免费托管平台的子域名"
+    feature: is_free_hosting_subdomain
+    when: true
+    weight: 20
+    enabled: true
