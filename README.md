@@ -1,10 +1,12 @@
 # URLGuard
 
-课程研究项目，通过 URL 字符串检测钓鱼网站。当前实现包含两版人工规则和两版随机森林，另有字符 TF-IDF 加逻辑回归作为补充对照。所有方法在本地读取 URL 文本。
+课程研究项目。人工规则、随机森林和字符 TF-IDF 逻辑回归都在本地分析 URL 字符串。训练实验记录了三类方法的 v1 至 v3，以及两组 AI 与人工规则的 v3 三档混合判定。
 
 ## 当前进度
 
-- [训练看板](docs/training-dashboard.html)汇总原验证集、扩充验证集和按网址形态分组的钓鱼检出结果。下载 HTML 后可直接在浏览器打开。
+- [训练看板](docs/training-dashboard.html)汇总初始钓鱼组、页面细分组和混合验证组，也展示两组 v3 混合判定。下载 HTML 后可直接在浏览器打开。
+- [v3 实验记录](docs/member2-v3-results.md)和[汇总指标](reports/dashboard-detection-metrics.json)记录阈值、单方法和混合结果，以及复现命令。
+- [单网址检测面板](dashboard/README.md)并排展示三种方法及其多数票结果。它使用面板版本配置和模型产物中保存的阈值。
 - [v2 开发验证记录](docs/member2-v2-results.md)包含模型和规则改动、验证结果及复现命令。
 - [扩充数据说明](data/ext/README.md)记录已纳入开发的正常页面及数据来源。扩充快照仍待成员 3 核对与封存测试集的域名隔离。
 

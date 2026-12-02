@@ -1,0 +1,847 @@
+{
+  "scope": "dashboard comparison including the current v3 and two three-way v3 hybrids",
+  "inputs": {
+    "initial": {
+      "csv_sha256": "c97b7b6fd17eae592524545754e76e37e52c6814dac5b8aee7eedfaf42d0ae9c",
+      "filter": "label=1"
+    },
+    "page_detail": {
+      "normal_csv_sha256": "e19e9d497ea9df345ff27f3faa094040d290e4ca911f78505e22d7de843a4aef",
+      "normal_metadata_sha256": "ae4510fd3bdb5b2b0a246ca96ba10f4af4457ded862fac13972708f0a90c1416",
+      "phishing_csv_sha256": "84b7e16415360ca76152351dd23e45d571aa80d80aa3c2cc5cbeb7e2b7bef2fc",
+      "phishing_filter": "label=1"
+    },
+    "mixed": {
+      "csv_sha256": "ba2b94840ebc6594234a2cd55d2a52a7c27760ac041850f0146fdf4dd225848b"
+    },
+    "external": {
+      "csv_sha256": "84b7e16415360ca76152351dd23e45d571aa80d80aa3c2cc5cbeb7e2b7bef2fc"
+    }
+  },
+  "v3_calibration": {
+    "cohort": "mixed",
+    "selection": "maximize balanced accuracy, then minimize false positives",
+    "hybrid_selection": "same objective for automatic alerts, then prefer higher cutoffs",
+    "high_threshold_candidates": {
+      "ai": [
+        0.8,
+        0.85,
+        0.9,
+        0.95
+      ],
+      "manual_rules": [
+        40,
+        45,
+        50,
+        55,
+        60
+      ]
+    }
+  },
+  "methods": {
+    "ai_v1_rf": {
+      "artifact_sha256": "920e05aae0608785a7c2e1f5f6360090d578d18cab764bb94071afaa33255fe4",
+      "threshold": 0.5976774050602696,
+      "initial": {
+        "tp": 550,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 456,
+        "phishing": 500,
+        "fp": 296,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 154,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 26,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 142,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 95,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 22,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 21,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 230,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 62,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 567,
+        "phishing": 600,
+        "fp": 415,
+        "normal": 600
+      }
+    },
+    "ai_v1_lr": {
+      "artifact_sha256": "72b7bb8935c1235c7105cb7459861a55261bc65a9413ae83c992fb580d8c9036",
+      "threshold": 0.6304433688490793,
+      "initial": {
+        "tp": 510,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 431,
+        "phishing": 500,
+        "fp": 241,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 127,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 31,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 141,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 66,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 22,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 17,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 205,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 63,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 518,
+        "phishing": 600,
+        "fp": 376,
+        "normal": 600
+      }
+    },
+    "ai_v2_rf": {
+      "artifact_sha256": "18e63b22fcdbb391f4e33dd7acf301898d80522feddeef77509e4cbaec06b610",
+      "threshold": 0.5074144840463128,
+      "initial": {
+        "tp": 538,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 437,
+        "phishing": 500,
+        "fp": 32,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 13,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 3,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 144,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 7,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 14,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 9,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 217,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 62,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 525,
+        "phishing": 600,
+        "fp": 114,
+        "normal": 600
+      }
+    },
+    "ai_v2_lr": {
+      "artifact_sha256": "a77b179416c89b2156b52563e87870a129324ceb3d816b66f191c80456f9f762",
+      "threshold": 0.5518707315920355,
+      "initial": {
+        "tp": 495,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 424,
+        "phishing": 500,
+        "fp": 8,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 1,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 140,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 4,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 18,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 3,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 204,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 62,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 477,
+        "phishing": 600,
+        "fp": 121,
+        "normal": 600
+      }
+    },
+    "ai_v3_rf": {
+      "artifact_sha256": "53db08e3322630237eba42943eb6447ff723d53ea0ac7edf548994b5f1a125ec",
+      "threshold": 0.47682234694590575,
+      "initial": {
+        "tp": 537,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 446,
+        "phishing": 500,
+        "fp": 24,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 14,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 1,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 163,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 6,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 13,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 3,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 207,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 63,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 529,
+        "phishing": 600,
+        "fp": 43,
+        "normal": 600
+      },
+      "external": {
+        "tp": 446,
+        "phishing": 500,
+        "fp": 36,
+        "normal": 500
+      }
+    },
+    "ai_v3_lr": {
+      "artifact_sha256": "702d0b319a06c7bbc6576096d9cbe337b70639a0a0c39f5cb35428c3ba39f964",
+      "threshold": 0.48139927160627277,
+      "initial": {
+        "tp": 531,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 446,
+        "phishing": 500,
+        "fp": 17,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 10,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 2,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 158,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 3,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 14,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 2,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 212,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 62,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 511,
+        "phishing": 600,
+        "fp": 42,
+        "normal": 600
+      },
+      "external": {
+        "tp": 446,
+        "phishing": 500,
+        "fp": 56,
+        "normal": 500
+      }
+    },
+    "rule_v1": {
+      "artifact_sha256": "4f4b00e4cde8484c73eac51053fdc2a2196c5d5c5a1045acd070c113a8a2a320",
+      "threshold": 20.0,
+      "initial": {
+        "tp": 281,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 234,
+        "phishing": 500,
+        "fp": 10,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 5,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 77,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 1,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 9,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 4,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 95,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 53,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 282,
+        "phishing": 600,
+        "fp": 71,
+        "normal": 600
+      }
+    },
+    "rule_v2": {
+      "artifact_sha256": "193d9db28b21d59e0d676505a8b39f66c6293b2f78b34399a87bb1c72b9623d8",
+      "threshold": 20.0,
+      "initial": {
+        "tp": 373,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 259,
+        "phishing": 500,
+        "fp": 0,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 98,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 11,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 99,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 51,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 350,
+        "phishing": 600,
+        "fp": 10,
+        "normal": 600
+      }
+    },
+    "rule_v3": {
+      "artifact_sha256": "80daac336dd60f707a2f5ee4da26a787d906d15e7bebc5bb35c57efac76b33e1",
+      "threshold": 20.0,
+      "initial": {
+        "tp": 373,
+        "phishing": 600,
+        "fp": 0,
+        "normal": 0
+      },
+      "page_detail": {
+        "tp": 259,
+        "phishing": 500,
+        "fp": 0,
+        "normal": 345
+      },
+      "page_groups": {
+        "change_password": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 154
+        },
+        "homepage": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 71
+        },
+        "homepage_like": {
+          "tp": 98,
+          "phishing": 185,
+          "fp": 0,
+          "normal": 0
+        },
+        "login": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 99
+        },
+        "login_like": {
+          "tp": 11,
+          "phishing": 22,
+          "fp": 0,
+          "normal": 0
+        },
+        "non_root_untyped": {
+          "tp": 0,
+          "phishing": 0,
+          "fp": 0,
+          "normal": 21
+        },
+        "other_inner": {
+          "tp": 99,
+          "phishing": 230,
+          "fp": 0,
+          "normal": 0
+        },
+        "other_root": {
+          "tp": 51,
+          "phishing": 63,
+          "fp": 0,
+          "normal": 0
+        }
+      },
+      "mixed": {
+        "tp": 350,
+        "phishing": 600,
+        "fp": 10,
+        "normal": 600
+      },
+      "external": {
+        "tp": 259,
+        "phishing": 500,
+        "fp": 9,
+        "normal": 500
+      }
+    }
+  },
+  "hybrids": {
+    "random_forest": {
+      "ordinary_thresholds": {
+        "random_forest": 0.47682234694590575,
+        "manual_rules": 20.0
+      },
+      "high_thresholds": {
+        "random_forest": 0.8,
+        "manual_rules": 60
+      },
+      "cohorts": {
+        "initial": {
+          "alert": {
+            "phishing": 442,
+            "normal": 0
+          },
+          "review": {
+            "phishing": 96,
+            "normal": 0
+          },
+          "low_risk": {
+            "phishing": 62,
+            "normal": 0
+          }
+        },
+        "page_detail": {
+          "alert": {
+            "phishing": 382,
+            "normal": 1
+          },
+          "review": {
+            "phishing": 65,
+            "normal": 23
+          },
+          "low_risk": {
+            "phishing": 53,
+            "normal": 321
+          }
+        },
+        "mixed": {
+          "alert": {
+            "phishing": 425,
+            "normal": 6
+          },
+          "review": {
+            "phishing": 106,
+            "normal": 42
+          },
+          "low_risk": {
+            "phishing": 69,
+            "normal": 552
+          }
+        },
+        "external": {
+          "alert": {
+            "phishing": 382,
+            "normal": 7
+          },
+          "review": {
+            "phishing": 65,
+            "normal": 32
+          },
+          "low_risk": {
+            "phishing": 53,
+            "normal": 461
+          }
+        }
+      }
+    },
+    "logistic_regression": {
+      "ordinary_thresholds": {
+        "logistic_regression": 0.48139927160627277,
+        "manual_rules": 20.0
+      },
+      "high_thresholds": {
+        "logistic_regression": 0.8,
+        "manual_rules": 60
+      },
+      "cohorts": {
+        "initial": {
+          "alert": {
+            "phishing": 451,
+            "normal": 0
+          },
+          "review": {
+            "phishing": 87,
+            "normal": 0
+          },
+          "low_risk": {
+            "phishing": 62,
+            "normal": 0
+          }
+        },
+        "page_detail": {
+          "alert": {
+            "phishing": 378,
+            "normal": 2
+          },
+          "review": {
+            "phishing": 69,
+            "normal": 15
+          },
+          "low_risk": {
+            "phishing": 53,
+            "normal": 328
+          }
+        },
+        "mixed": {
+          "alert": {
+            "phishing": 423,
+            "normal": 10
+          },
+          "review": {
+            "phishing": 94,
+            "normal": 35
+          },
+          "low_risk": {
+            "phishing": 83,
+            "normal": 555
+          }
+        },
+        "external": {
+          "alert": {
+            "phishing": 378,
+            "normal": 7
+          },
+          "review": {
+            "phishing": 69,
+            "normal": 56
+          },
+          "low_risk": {
+            "phishing": 53,
+            "normal": 437
+          }
+        }
+      }
+    }
+  }
+}
