@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import logging
+from math import isfinite
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -14,7 +15,8 @@ from dashboard.inspection import inspect_features
 from src.detector import URLRuleDetector
 from src.features import _ensure_scheme
 from src.rule_v2 import RuleV2Detector
-from src.rule_v3 import RuleV3Detector
+from src.rule_v3 import CALIBRATION_PATH, RuleV3Detector
+from src_ml.hybrid_v3 import classify
 from src_ml.model import phishing_scores
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,6 +43,11 @@ MODEL_RUNS = {
 }
 RULE_TYPES = {"v1": URLRuleDetector, "v2": RuleV2Detector, "v3": RuleV3Detector}
 DEFAULT_VERSIONS = {"rules": "v2", "lr": "v3", "rf": "v3"}
+HYBRID_MODES = {
+    "rf_rules": ("rf", "random_forest", "ai_v3_rf"),
+    "lr_rules": ("lr", "logistic_regression", "ai_v3_lr"),
+}
+HYBRID_REPORT = ROOT / "reports" / "dashboard-detection-metrics.json"
 MAX_URL = 4096
 
 ERROR_MESSAGES = {
@@ -51,6 +58,7 @@ ERROR_MESSAGES = {
     "url_scheme": "请输入有效的 HTTP 或 HTTPS 网址。",
     "invalid_request": "请提交有效的检测请求。",
     "invalid_versions": "请选择每种检测方法的有效版本。",
+    "invalid_mode": "请选择有效的检测模式。",
     "scan_failed": "检测失败，请重试。",
 }
 
@@ -97,7 +105,30 @@ def load_model(data_dir, spec):
         model = joblib.load(handle)
     if model["threshold"] != threshold:
         raise ValueError(f"模型阈值与运行记录不一致：{model_file}")
-    return model
+    return {**model, "artifact_sha256": entry["model_sha256"]}
+
+
+def load_hybrids(models):
+    report = json.loads(HYBRID_REPORT.read_text(encoding="utf-8"))
+    rule_sha256 = hashlib.sha256(CALIBRATION_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    rules = report["methods"]["rule_v3"]
+    if rules["artifact_sha256"] != rule_sha256:
+        raise ValueError("Hybrid evaluation does not match the local Rule-v3 rules.")
+    hybrids = {}
+    for mode, (kind, ai_key, method_key) in HYBRID_MODES.items():
+        model = report["methods"][method_key]
+        hybrid = report["hybrids"][ai_key]
+        ordinary, high = hybrid["ordinary_thresholds"], hybrid["high_thresholds"]
+        if (
+            model["artifact_sha256"] != models[kind]["v3"]["artifact_sha256"]
+            or ordinary != {ai_key: model["threshold"], "manual_rules": rules["threshold"]}
+            or high.keys() != ordinary.keys()
+            or any(not isfinite(high[key]) or not isfinite(ordinary[key]) or high[key] <= ordinary[key]
+                   for key in ordinary)
+        ):
+            raise ValueError(f"Hybrid evaluation does not match the local {method_key} model.")
+        hybrids[mode] = (ordinary, high)
+    return hybrids
 
 
 class Panel:
@@ -115,18 +146,27 @@ class Panel:
             kind: {version: load_model(data_dir, spec) for version, spec in options.items()}
             for kind, options in MODEL_RUNS.items()
         }
+        self.hybrids = load_hybrids(self.models)
 
     def scan(self, data):
         if not isinstance(data, dict):
             raise ScanError("invalid_request")
         url = parse_url(data.get("url"))
-        requested = data.get("versions", DEFAULT_VERSIONS)
-        options = {"rules": self.rules, **self.models}
-        if not isinstance(requested, dict) or requested.keys() != options.keys() or any(
-            not isinstance(version, str) or version not in options[kind]
-            for kind, version in requested.items()
-        ):
-            raise ScanError("invalid_versions")
+        mode = data.get("mode", "vote")
+        if not isinstance(mode, str) or (mode != "vote" and mode not in HYBRID_MODES):
+            raise ScanError("invalid_mode")
+        hybrid = self.hybrids.get(mode)
+        if hybrid:
+            ai_kind, ai_key, _ = HYBRID_MODES[mode]
+            requested = {"rules": "v3", ai_kind: "v3"}
+        else:
+            requested = data.get("versions", DEFAULT_VERSIONS)
+            options = {"rules": self.rules, **self.models}
+            if not isinstance(requested, dict) or requested.keys() != options.keys() or any(
+                not isinstance(version, str) or version not in options[kind]
+                for kind, version in requested.items()
+            ):
+                raise ScanError("invalid_versions")
         rules = self.rules[requested["rules"]]
         rule_result = rules.detect(url)
         methods = {
@@ -139,6 +179,8 @@ class Panel:
             },
         }
         for kind, versions in self.models.items():
+            if kind not in requested:
+                continue
             version = requested[kind]
             model = versions[version]
             probability = float(phishing_scores(model["pipeline"], [url])[0])
@@ -148,11 +190,21 @@ class Panel:
                 "threshold": model["threshold"],
                 "phishing": probability >= model["threshold"],
             }
+        decision = None
+        if hybrid:
+            ordinary, high = hybrid
+            for kind, key in (("rules", "manual_rules"), (ai_kind, ai_key)):
+                method = methods[kind]
+                method["threshold"] = ordinary[key]
+                method["high_threshold"] = high[key]
+                method["phishing"] = method["score"] >= ordinary[key]
+            decision = classify(methods[ai_kind]["score"], rule_result["score"], ordinary, high, ai_key).item()
         votes = sum(method["phishing"] for method in methods.values())
         features, parts = inspect_features(url, rule_result, rules)
         return {
             "url": url, "methods": methods, "features": features, "parts": parts,
-            "votes": votes, "phishing": votes >= 2,
+            "mode": mode, "decision": decision, "votes": votes,
+            "phishing": decision == "alert" if hybrid else votes >= 2,
         }
 
 
@@ -221,7 +273,7 @@ def main():
     args = parser.parse_args()
     try:
         panel = Panel(args.data_dir)
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         parser.exit(1, f"无法加载本地模型：{error}\n请检查 dashboard/README.md 中的模型文件。\n")
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         server.panel = panel
