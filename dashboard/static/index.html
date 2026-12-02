@@ -48,6 +48,14 @@
               <button id="submit" class="primary" type="submit"><span class="scan-icon" aria-hidden="true"></span><span id="submit-label">开始检测</span></button>
             </div>
             <div id="scan-error" class="error" role="alert" hidden></div>
+            <label class="scan-mode" for="scan-mode">
+              <span data-copy="modeLabel">检测模式</span>
+              <select id="scan-mode">
+                <option value="vote" data-copy="voteMode">三方法投票</option>
+                <option value="rf_rules" data-copy="rfMode">随机森林 + 人工规则</option>
+                <option value="lr_rules" data-copy="lrMode">逻辑回归 + 人工规则</option>
+              </select>
+            </label>
           </form>
           <div class="examples">
             <span data-copy="examples">试用示例</span>
@@ -68,7 +76,7 @@
           <article class="method" data-method="rules">
             <div class="method-head">
               <h3><span class="method-icon rules-icon" aria-hidden="true"></span><span data-copy="rules">人工规则</span></h3>
-              <label class="version"><span class="sr-only" data-copy="rulesVersion">人工规则版本</span><select id="version-rules"><option value="v1">v1</option><option value="v2" selected>v2</option></select></label>
+              <label class="version"><span class="sr-only" data-copy="rulesVersion">人工规则版本</span><select id="version-rules"><option value="v1">v1</option><option value="v2" selected>v2</option><option value="v3">v3</option></select></label><span class="fixed-version" hidden>v3</span>
             </div>
             <div class="metric"><strong>—</strong><span data-copy="ruleScore">规则分数</span></div>
             <div class="meter" aria-hidden="true"><i class="fill"></i><i class="cutoff"></i></div>
@@ -77,18 +85,18 @@
           <article class="method" data-method="lr">
             <div class="method-head">
               <h3><span class="method-icon lr-icon" aria-hidden="true"></span><span data-copy="lr">逻辑回归</span></h3>
-              <label class="version"><span class="sr-only" data-copy="lrVersion">逻辑回归版本</span><select id="version-lr"><option value="v1">v1</option><option value="v2">v2</option><option value="v3" selected>v3</option></select></label>
+              <label class="version"><span class="sr-only" data-copy="lrVersion">逻辑回归版本</span><select id="version-lr"><option value="v1">v1</option><option value="v2">v2</option><option value="v3" selected>v3</option></select></label><span class="fixed-version" hidden>v3</span>
             </div>
-            <div class="metric"><strong>—</strong><span data-copy="probability">钓鱼概率</span></div>
+            <div class="metric"><strong>—</strong><span data-copy="probability">模型分数</span></div>
             <div class="meter" aria-hidden="true"><i class="fill"></i><i class="cutoff"></i></div>
             <div class="method-foot"><span class="threshold">阈值 —</span><span class="method-state" hidden></span></div>
           </article>
           <article class="method" data-method="rf">
             <div class="method-head">
               <h3><span class="method-icon rf-icon" aria-hidden="true"></span><span data-copy="rf">随机森林</span></h3>
-              <label class="version"><span class="sr-only" data-copy="rfVersion">随机森林版本</span><select id="version-rf"><option value="v1">v1</option><option value="v2">v2</option><option value="v3" selected>v3</option></select></label>
+              <label class="version"><span class="sr-only" data-copy="rfVersion">随机森林版本</span><select id="version-rf"><option value="v1">v1</option><option value="v2">v2</option><option value="v3" selected>v3</option></select></label><span class="fixed-version" hidden>v3</span>
             </div>
-            <div class="metric"><strong>—</strong><span data-copy="probability">钓鱼概率</span></div>
+            <div class="metric"><strong>—</strong><span data-copy="probability">模型分数</span></div>
             <div class="meter" aria-hidden="true"><i class="fill"></i><i class="cutoff"></i></div>
             <div class="method-foot"><span class="threshold">阈值 —</span><span class="method-state" hidden></span></div>
           </article>

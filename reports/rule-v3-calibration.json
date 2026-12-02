@@ -1,0 +1,98 @@
+{
+  "method": "rule_v3",
+  "rule_config": "config/rules_v2.yaml",
+  "rule_config_sha256": "193d9db28b21d59e0d676505a8b39f66c6293b2f78b34399a87bb1c72b9623d8",
+  "previous_threshold": 20.0,
+  "threshold": 30.0,
+  "max_mixed_validation_false_positives": 6,
+  "threshold_selection": "maximize phishing detections on val_mixed at the FP budget, then minimize FP",
+  "v3_training_record_sha256": "8dac59d34f84423fcbefb6e2cb0a07f0dc9a8e3e4a5efdf058924a114cd8b11f",
+  "validation_files": {
+    "val_mixed.csv": "ba2b94840ebc6594234a2cd55d2a52a7c27760ac041850f0146fdf4dd225848b",
+    "val_mixed_metadata.csv": "3a69d47daa5a6dd11897c066f76ac72dbcf740569e9de1ee6e82e7014e936776"
+  },
+  "external_files": {
+    "val_external.csv": "84b7e16415360ca76152351dd23e45d571aa80d80aa3c2cc5cbeb7e2b7bef2fc",
+    "val_external_metadata.csv": "c13ae822e3852e00042e6662cfc683c6430158b553515b0dd98c1267d30e278c"
+  },
+  "mixed_validation": {
+    "accuracy": 0.665,
+    "precision": 0.9805825242718447,
+    "recall": 0.33666666666666667,
+    "f1": 0.5012406947890818,
+    "fpr": 0.006666666666666667,
+    "tn": 596,
+    "fp": 4,
+    "fn": 398,
+    "tp": 202,
+    "n": 1200,
+    "n_phishing": 600,
+    "n_legitimate": 600,
+    "groups": {
+      "0_normal_homepage": {
+        "n": 220,
+        "correct": 219
+      },
+      "0_normal_login": {
+        "n": 140,
+        "correct": 140
+      },
+      "0_normal_other_inner": {
+        "n": 240,
+        "correct": 237
+      },
+      "1_phish_login_like": {
+        "n": 41,
+        "correct": 7
+      },
+      "1_phish_other_inner": {
+        "n": 264,
+        "correct": 60
+      },
+      "1_phish_root": {
+        "n": 295,
+        "correct": 135
+      }
+    }
+  },
+  "val_mixed_predictions": {
+    "file": "val_mixed_predictions_rule_v3.csv",
+    "sha256": "a2996ca133594ac12cab125864f80de455133f17a11ada5e584e063466c3fa9f"
+  },
+  "external_validation": {
+    "accuracy": 0.655,
+    "precision": 0.9754601226993865,
+    "recall": 0.318,
+    "f1": 0.4796380090497738,
+    "fpr": 0.008,
+    "tn": 496,
+    "fp": 4,
+    "fn": 341,
+    "tp": 159,
+    "n": 1000,
+    "n_phishing": 500,
+    "n_legitimate": 500,
+    "groups": {
+      "0_non_root": {
+        "n": 250,
+        "correct": 247
+      },
+      "0_root": {
+        "n": 250,
+        "correct": 249
+      },
+      "1_non_root": {
+        "n": 250,
+        "correct": 64
+      },
+      "1_root": {
+        "n": 250,
+        "correct": 95
+      }
+    }
+  },
+  "val_external_predictions": {
+    "file": "val_external_predictions_rule_v3.csv",
+    "sha256": "6d9a0aa29b638bce38ba983c1f4165bd991dde1507ef26851fef29bed0d7789c"
+  }
+}

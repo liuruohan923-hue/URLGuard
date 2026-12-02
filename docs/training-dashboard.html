@@ -3,565 +3,1294 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>URLGuard 训练看板</title>
+<title>URLGuard 检测版本对照</title>
 <style>
-:root { color-scheme:light; --paper:#f4f6f1; --white:#fff; --ink:#182a24; --muted:#53665e; --line:#dce5de; --forest:#122e25; --accent:#d9ef8e; --green:#25604a; --soft:#e9f2e8; --warm:#fff0d9; --amber:#754321; --home:#9cc5ae; --login:#287858; --change:#c4d979; --inner:#d7b9a8; --phish:#735488; --normal:#9cc5ae; }
-*,*::before,*::after { box-sizing:border-box; }
+:root {
+  color-scheme:light;
+  --paper:#f5f6f2; --white:#fff; --ink:#202923; --muted:#4d6056;
+  --dark:#243e32; --line:#d7dfd8; --line-strong:#9cab9e; --wash:#eef2ed;
+  --serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;
+  --numerals:"Times New Roman","STIX Two Text",Georgia,serif;
+}
+html[lang="en"] { --serif:var(--numerals); }
+* { box-sizing:border-box; }
 [hidden] { display:none!important; }
-html { scroll-behavior:smooth; }
-body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
-h1,h2,h3,p { margin:0; }
-a { color:inherit; }
-button,select,input { font:inherit; }
+body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.55 var(--serif); }
+h1,h2,h3,p,dl,dd { margin:0; }
+a { color:var(--dark); text-underline-offset:3px; }
+a:hover { color:#30764f; }
+button,select,input { font:inherit; color:inherit; }
 button { cursor:pointer; }
-:focus-visible { outline:2px solid #36775e; outline-offset:3px; }
-header { background:var(--forest); color:var(--white); }
-.shell { width:min(1120px,calc(100% - 64px)); margin-inline:auto; }
-.top { min-height:65px; display:flex; align-items:center; justify-content:space-between; gap:20px; border-bottom:1px solid #39554a; }
-.brand { text-decoration:none; display:flex; align-items:center; gap:10px; font-weight:750; letter-spacing:-.015em; }
-.brand-mark { width:13px; height:13px; border:3px solid var(--accent); border-radius:4px; transform:rotate(45deg); }
-.top nav { display:flex; align-items:center; gap:25px; }
-.top nav a { color:#d0e2d8; text-decoration:none; font-size:13px; }
-.top nav a:hover { color:var(--white); }
-.hero { padding:31px 0 35px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); align-items:center; gap:38px; }
-h1 { font-size:clamp(32px,5vw,53px); line-height:1.08; letter-spacing:-.055em; font-weight:780; }
-.hero p { color:#c4d9cf; font-size:14px; margin-top:12px; }
-.baseline { border:1px solid #476457; border-radius:12px; padding:17px 19px 19px; }
-.baseline-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; color:#d8e8de; font-size:12px; }
-.baseline-head b { font-size:13px; }
-.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:13px; }
-.stat strong { display:block; color:var(--accent); font-size:clamp(20px,3vw,32px); line-height:1.12; letter-spacing:-.055em; font-variant-numeric:tabular-nums; }
-.stat span { display:block; margin-top:5px; color:#d8e8de; font-size:12px; }
-main { padding:29px 0 43px; }
-section { scroll-margin-top:20px; margin:0 0 28px; }
-.section-title { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:11px; }
-.section-title h2 { font-size:20px; letter-spacing:-.025em; line-height:1.25; }
-.section-detail { color:var(--muted); font-size:12px; }
-.pipeline { display:grid; grid-template-columns:minmax(200px,.75fr) minmax(0,1.8fr); align-items:stretch; gap:16px; }
-.stage-list { display:grid; gap:6px; align-content:start; padding:7px; border:1px solid var(--line); background:#edf2ec; border-radius:12px; }
-.stage-list button { width:100%; display:grid; grid-template-columns:30px minmax(0,1fr); gap:9px; align-items:center; text-align:left; padding:10px 9px; border:1px solid transparent; border-radius:8px; background:transparent; color:var(--ink); }
-.stage-list button:hover { background:#f6f8f4; }
-.stage-list button[aria-pressed="true"] { background:var(--white); border-color:#bbcec1; }
-.stage-number { color:var(--green); font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; }
-.stage-list b,.stage-list small { display:block; }
-.stage-list b { font-size:14px; line-height:1.25; }
-.stage-list small { margin-top:3px; color:var(--muted); font-size:11px; }
-.panel { border:1px solid var(--line); border-radius:12px; background:var(--white); }
-.stage-panel { padding:19px 22px; }
-.stage-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:9px; }
-.stage-top h3 { font-size:19px; line-height:1.3; }
-.chip { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:3px 9px; color:var(--green); background:var(--soft); font-size:11px; line-height:1.55; font-weight:700; }
-.chip::before { content:""; display:block; width:5px; height:5px; border-radius:50%; background:currentColor; }
-.chip.wait { background:var(--warm); color:var(--amber); }
-.stage-panel > p { margin:8px 0 13px; color:var(--muted); font-size:13px; }
-.stage-facts { display:grid; grid-template-columns:1fr 1fr; gap:9px 15px; margin:0; }
-.stage-facts > div { padding:8px 0; border-top:1px solid var(--line); }
-.stage-facts dt { font-size:11px; color:var(--muted); }
-.stage-facts dd { margin:2px 0 0; font-size:13px; font-weight:620; overflow-wrap:anywhere; }
-.checkline { margin-top:9px; display:flex; align-items:flex-start; gap:8px; font-size:13px; color:var(--ink); }
-.checkline input { width:15px; height:15px; margin:3px 0 0; accent-color:var(--green); flex:none; }
-.data-panel,.metrics-panel { padding:17px 19px; }
-.segment { display:flex; flex-wrap:wrap; width:max-content; max-width:100%; gap:3px; padding:3px; background:#edf2ec; border:1px solid var(--line); border-radius:8px; }
-.segment button { border:1px solid transparent; border-radius:5px; background:transparent; color:var(--muted); font-size:12px; padding:4px 11px; }
-.segment button[aria-pressed="true"] { background:var(--white); color:var(--ink); border-color:var(--line); font-weight:690; }
-.legend { display:flex; align-items:center; flex-wrap:wrap; gap:6px 15px; font-size:12px; color:var(--muted); margin:13px 0 11px; }
-.legend-item { display:flex; align-items:center; gap:6px; }
-.swatch { width:9px; height:9px; border-radius:2px; flex:none; }
-[data-color="homepage"] { background:var(--home); }
-[data-color="login"] { background:var(--login); }
-[data-color="password"] { background:var(--change); }
-[data-color="inner"] { background:var(--inner); }
-[data-color="phishing"] { background:var(--phish); }
-[data-color="normal"] { background:var(--normal); }
-.plot-row { display:grid; grid-template-columns:124px minmax(0,1fr) 152px; align-items:center; gap:12px; padding:6px 0; }
-.plot-axis { padding:0 0 5px; color:var(--muted); font-size:11px; }
-.ticks { display:flex; justify-content:space-between; gap:4px; font-variant-numeric:tabular-nums; }
-.split-label { font-weight:700; font-size:13px; line-height:1.25; }
-.split-label small { display:block; color:var(--muted); font-weight:450; font-size:11px; margin-top:2px; }
-.plot-track { display:flex; height:17px; align-items:stretch; background:#eff3ed; border-radius:4px; overflow:hidden; }
-.plot-value { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.plot-value b { margin-right:5px; color:var(--ink); }
-.plot-notes,.metric-notes { color:var(--muted); font-size:12px; margin-top:12px; }
-.metrics-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; margin-bottom:11px; }
-.primary { border:1px solid var(--green); background:var(--green); color:var(--white); white-space:nowrap; border-radius:7px; padding:7px 12px; font-size:12px; font-weight:700; }
-.primary:hover { background:var(--forest); }
-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; font-variant-numeric:tabular-nums; }
-.metric-intro { margin:2px 0 11px; color:var(--muted); font-size:13px; }
-.metric-intro strong { color:var(--ink); font-weight:700; }
-.metric-table { table-layout:fixed; border-collapse:separate; border-spacing:0; }
-.metric-table th,.metric-table td { padding:8px 5px; border-bottom:1px solid var(--line); text-align:center; vertical-align:middle; }
-.metric-table tr > :first-child { padding-left:8px; text-align:left; }
-.metric-table thead { background:#edf2ec; color:var(--ink); font-size:12px; line-height:1.35; }
-.metric-table th[scope="row"] { font-weight:700; line-height:1.25; }
-.metric-model { display:block; color:var(--ink); }
-.metric-model-detail,.metric-rate { display:block; margin-top:3px; color:var(--muted); font-size:11px; font-weight:450; }
-.metric-count { color:var(--muted); font-size:12px; white-space:nowrap; }
-.metric-count strong { color:var(--ink); font-size:15px; font-weight:730; }
-.metric-total { background:#f3f7ef; }
-.metric-table thead .metric-total { background:#e3eddd; }
-.metric-group-start > * { border-top:1px solid #bdcec2; }
-.metric-matrix { container-type:inline-size; }
-.metric-matrix-scroll { overflow-x:auto; }
-.metric-matrix .metric-table { min-width:470px; }
-.metric-matrix.phishing-matrix .metric-table { min-width:305px; }
-.metric-matrix col.metric-model-column { width:92px; }
-.metric-matrix tr > :first-child { position:sticky; left:0; z-index:1; border-right:1px solid var(--line); background:var(--white); }
-.metric-matrix thead tr > :first-child { background:#edf2ec; }
-.metric-scroll-hint { display:none; margin:0 0 7px; color:var(--muted); font-size:12px; }
-@container (max-width:469px) {
-  .metric-matrix:not(.phishing-matrix) .metric-scroll-hint { display:block; }
+:focus-visible { outline:2px solid #46755e; outline-offset:3px; }
+.wrap { width:min(1120px,calc(100% - 60px)); margin-inline:auto; }
+.masthead { background:#fcfdfa; border-bottom:1px solid var(--line); }
+.mast-inner { padding:15px 0 13px; }
+.utility { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+.utility-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px 15px; }
+.wordmark { color:var(--dark); font:600 17px/1 var(--numerals); letter-spacing:.035em; }
+.utility nav { display:flex; gap:15px; flex-wrap:wrap; }
+.utility nav a { font-size:12px; text-decoration:none; }
+.utility nav a:hover { text-decoration:underline; }
+.language-switch { display:inline-flex; align-items:center; gap:2px; padding:2px; border:1px solid var(--line); border-radius:4px; }
+.language-switch button { border:0; border-radius:2px; padding:2px 7px; background:transparent; color:var(--muted); font-size:12px; }
+.language-switch button[aria-pressed="true"] { background:var(--wash); color:var(--dark); font-weight:650; }
+h1 { margin-top:13px; font-size:clamp(26px,4.5vw,35px); font-weight:650; line-height:1.12; letter-spacing:.025em; }
+.masthead p { margin-top:6px; color:var(--muted); font-size:13px; }
+main { padding:15px 0 26px; }
+.sheet { border:1px solid var(--line); background:var(--white); padding:15px 17px 16px; border-radius:5px; }
+.sheet + .sheet { margin-top:13px; }
+section { scroll-margin-top:12px; }
+h2 { font-size:18px; font-weight:650; line-height:1.3; margin-bottom:3px; }
+h3 { font-size:15px; font-weight:650; line-height:1.35; margin-bottom:5px; }
+.intro,.fine { color:var(--muted); font-size:12px; }
+.intro { margin-bottom:9px; }
+.fine { margin-top:7px; }
+.sheet-scroll { max-width:100%; overflow-x:auto; }
+.scroll-note { display:none; }
+table { width:100%; text-align:left; border-collapse:separate; border-spacing:0; table-layout:fixed; font-variant-numeric:lining-nums tabular-nums; }
+.score-table { --version-width:76px; --method-width:106px; min-width:590px; border-top:1px solid var(--line-strong); border-bottom:1px solid var(--line-strong); }
+.score-table.detail { min-width:420px; --version-width:61px; --method-width:78px; }
+.score-table.hybrid-table { --version-width:110px; min-width:610px; }
+.hybrid-method { background:var(--wash); color:var(--dark); text-align:left; }
+.version-column { width:var(--version-width); }
+.method-column { width:var(--method-width); }
+th,td { text-align:center; vertical-align:middle; padding:4px 7px; border-bottom:1px solid var(--line); }
+th { font-weight:600; }
+thead th { background:var(--wash); color:var(--dark); font-size:12px; line-height:1.25; }
+thead .dataset-label { display:block; font-weight:600; }
+thead .dataset-size { display:block; margin-top:2px; color:var(--muted); font-size:10px; font-weight:400; }
+.overview thead tr:last-child th { background:#f5f7f4; font-weight:450; }
+tbody[data-version="v3"] { background:#f1f5ee; }
+tbody:last-child tr:last-child > * { border-bottom:0; }
+tbody + tbody > tr:first-child > * { border-top:1px solid var(--line-strong); }
+.version-cell,.version-head { position:sticky; left:0; z-index:2; background:var(--wash); border-right:1px solid var(--line); text-align:left; }
+.version-cell { font-size:12px; font-weight:450; color:var(--dark); }
+.version-cell .version-id { font:600 16px/1 var(--numerals); padding-right:2px; }
+tbody[data-version="v3"] .version-cell { background:#e7efe3; }
+.method-cell,.method-head { position:sticky; left:var(--version-width); z-index:1; text-align:left; background:white; border-right:1px solid var(--line); }
+.method-head { background:var(--wash); }
+.method-cell { font-size:12px; font-weight:550; white-space:nowrap; }
+.method-threshold { display:block; color:var(--muted); font-size:10px; font-weight:400; }
+html[lang="en"] .method-cell { white-space:normal; }
+tbody[data-version="v3"] .method-cell { background:#f1f5ee; }
+.metric-rate { display:block; color:var(--ink); font:500 17px/1.08 var(--numerals); white-space:nowrap; }
+.metric-count { display:block; margin-top:2px; color:var(--muted); font:11px/1.05 var(--numerals); white-space:nowrap; }
+.detail-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.detail-columns > article { min-width:0; }
+.detail .metric-rate { font-size:15px; }
+.detail .metric-count { font-size:10px; }
+.scope-list { display:grid; grid-template-columns:104px minmax(0,1fr); font-size:13px; line-height:1.5; }
+.scope-list dt,.scope-list dd { padding:5px 0; border-bottom:1px solid var(--line); }
+.scope-list dt { color:var(--dark); font-weight:550; padding-right:6px; }
+.scope-list dd:last-child,.scope-list dt:nth-last-child(2) { border-bottom:0; }
+footer { margin-top:12px; padding-top:10px; border-top:1px solid var(--line-strong); color:var(--muted); font-size:12px; }
+footer nav { display:flex; flex-wrap:wrap; gap:4px 14px; margin-bottom:4px; }
+.records { margin-top:9px; }
+.records summary { color:var(--dark); cursor:pointer; width:fit-content; }
+.records form { margin-top:6px; }
+.fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr)); gap:7px; margin:7px 0; }
+.fields label { display:flex; flex-direction:column; gap:3px; }
+.fields input,.fields select { width:100%; padding:4px 5px; border:1px solid var(--line-strong); border-radius:3px; background:white; }
+.record-actions { display:flex; align-items:center; gap:8px; }
+.record-actions button { padding:3px 8px; border:1px solid var(--line-strong); border-radius:3px; background:white; }
+.handoff-checks { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:7px; }
+@media (max-width:940px) { .detail-columns { grid-template-columns:1fr; gap:12px; } }
+@media (max-width:650px) {
+  .wrap { width:calc(100% - 26px); }
+  .sheet { padding:11px 9px 12px; }
+  .score-table { --version-width:58px; --method-width:78px; min-width:510px; }
+  .score-table.detail { --version-width:51px; --method-width:67px; min-width:390px; }
+  .version-cell,.method-cell { padding-inline:4px; }
+  .version-cell { font-size:10px; }
+  th,td { padding-inline:4px; }
+  .scope-list { grid-template-columns:84px minmax(0,1fr); }
 }
-@container (max-width:304px) {
-  .phishing-matrix .metric-scroll-hint { display:block; }
-}
-.metric-details { margin-top:12px; }
-.metric-details summary { width:fit-content; cursor:pointer; color:var(--green); font-size:13px; font-weight:650; }
-.metric-details .metric-table { margin-top:8px; }
-.metric-details .metric-table td { overflow-wrap:anywhere; font-size:12px; }
-.record-form { margin-top:14px; border-top:1px solid var(--line); padding-top:13px; }
-.record-form h3 { font-size:15px; margin-bottom:10px; }
-.field-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(147px,1fr)); gap:9px 12px; }
-.field { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--ink); }
-.field input,.field select { width:100%; background:#f7f9f6; border:1px solid #cbd8ce; color:var(--ink); border-radius:6px; padding:6px 8px; height:34px; }
-.form-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:11px; }
-#record-feedback { color:var(--green); font-size:12px; }
-#record-feedback.error { color:#9a382d; }
-footer { color:var(--muted); font-size:12px; margin-top:5px; }
-@media (max-width:760px) {
-  .shell { width:calc(100% - 36px); }
-  .hero { gap:18px; }
-  .pipeline { grid-template-columns:minmax(160px,.65fr) minmax(0,1.35fr); gap:10px; }
-  .stage-panel { padding:15px; }
-  .plot-row { grid-template-columns:107px minmax(0,1fr) 133px; gap:9px; }
-}
-@media (max-width:550px) {
-  .shell { width:calc(100% - 28px); }
-  .top { min-height:54px; gap:13px; }
-  .top nav { gap:12px; }
-  .top nav a { font-size:12px; }
-  .hero { grid-template-columns:1fr; padding:22px 0; gap:15px; }
-  .hero p { margin-top:8px; }
-  .baseline { padding:12px; }
-  .stats { margin-top:9px; gap:6px; }
-  .pipeline { grid-template-columns:minmax(0,1fr); }
-  .stage-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  main { padding-top:21px; }
-  .data-panel,.metrics-panel { padding:13px; }
-  .plot-row { grid-template-columns:86px minmax(0,1fr) 70px; gap:6px; }
-  .plot-value b,.plot-value span { display:block; }
-  .plot-value { font-size:11px; line-height:1.4; }
-  .plot-axis .ticks span:nth-child(even) { display:none; }
-  .section-detail { display:none; }
-}
-@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media (max-width:555px) { .scroll-note { display:block; } }
+@media (max-width:665px) { #hybrid .scroll-note { display:block; } }
 </style>
 </head>
 <body>
-<header id="top">
-  <div class="shell top">
-    <a href="#top" class="brand"><span class="brand-mark" aria-hidden="true"></span>URLGuard</a>
-    <nav aria-label="看板导航"><a href="#stages">阶段</a><a href="#datasets">数据集</a><a href="#metrics">验证指标</a></nav>
-  </div>
-  <div class="shell hero">
-    <div><h1>训练看板</h1><p>人工规则与 AI 的训练和验证</p></div>
-    <div class="baseline" aria-label="传统规则基线">
-      <div class="baseline-head"><b>Rule-v1</b><span>原验证集 · 1,200 条 · 阈值 20</span></div>
-      <div class="stats">
-        <div class="stat"><strong>46.83%</strong><span>钓鱼召回</span></div>
-        <div class="stat"><strong>1.00%</strong><span>正常误报 · 6 / 600</span></div>
-        <div class="stat"><strong>0.6336</strong><span>F1</span></div>
+<header class="masthead">
+  <div class="wrap mast-inner">
+    <div class="utility">
+      <span class="wordmark">URLGuard</span>
+      <div class="utility-actions">
+        <nav aria-label="看板导航" data-label="navigation">
+          <a href="#metrics" data-text="overviewLink">版本总表</a>
+          <a href="#hybrid" data-text="hybridLink">混合判定</a>
+          <a href="#page-detail" data-text="pageGroups">页面细分</a>
+          <a href="#cohorts" data-text="cohortsLink">样本口径</a>
+        </nav>
+        <div class="language-switch" role="group" aria-label="显示语言" data-label="language">
+          <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="true">中文</button>
+          <button type="button" data-language="en" lang="en" aria-pressed="false">English</button>
+        </div>
       </div>
     </div>
+    <h1 data-text="title">检测版本对照</h1>
+    <p data-text="subtitle">三个检测组使用相同的检测版本及各自保存的阈值。</p>
   </div>
 </header>
-<main class="shell">
-  <section id="stages" aria-labelledby="stages-title">
-    <div class="section-title"><h2 id="stages-title">训练阶段</h2><span class="section-detail">阶段状态随记录更新</span></div>
-    <div class="pipeline">
-      <div class="stage-list" id="stage-list" aria-label="选择训练阶段" role="group"></div>
-      <article class="panel stage-panel" id="stage-panel"></article>
-    </div>
+<main class="wrap">
+  <section class="sheet" id="metrics" aria-labelledby="metrics-title">
+    <h2 id="metrics-title" data-text="overviewTitle">三组检测结果</h2>
+    <p class="intro" data-text="overviewIntro">百分比下方保留条数与分母。检出指识别钓鱼，误报指把正常网址判为钓鱼。</p>
+    <p class="intro scroll-note" data-text="scrollHint">窄屏可横向滚动总表。</p>
+    <div class="sheet-scroll" id="overview" tabindex="0" role="region" aria-label="三组检测数据的版本总表" data-label="overviewRegion"></div>
+    <p class="fine" data-text="ruleV3Note">v3 按混合验证集上的平衡正确率选阈值。人工规则沿用 v2 的条件和权重。</p>
   </section>
-  <section id="datasets" aria-labelledby="datasets-title">
-    <div class="section-title"><h2 id="datasets-title">数据集</h2><span class="section-detail">按网站组隔离 · 种子 20261128</span></div>
-    <div class="panel data-panel">
-      <div class="segment" id="dataset-toggle" role="group" aria-label="选择数据集">
-        <button type="button" data-view="original" aria-pressed="false">原始数据</button>
-        <button type="button" data-view="extended" aria-pressed="true">扩充数据</button>
-      </div>
-      <div id="dataset-view"></div>
-    </div>
+  <section class="sheet" id="hybrid" aria-labelledby="hybrid-title">
+    <h2 id="hybrid-title" data-text="hybridTitle">v3 混合判定对比</h2>
+    <p class="intro" data-text="hybridIntro">双方命中或任一方达到高阈值即报警。单方普通命中列入存疑复核，双方均未命中标为低风险。</p>
+    <p class="intro scroll-note" data-text="hybridScroll">窄屏可横向滚动查看三档结果。</p>
+    <div class="sheet-scroll" id="hybrid-results" tabindex="0" role="region" aria-label="混合策略的三档判定" data-label="hybridRegion"></div>
+    <div id="hybrid-thresholds"></div>
+    <p class="fine" data-text="hybridNote">百分比按同组同类样本计算。低风险表示双方均未触发，仍可能包含漏检。</p>
   </section>
-  <section id="metrics" aria-labelledby="metrics-title">
-    <div class="section-title"><h2 id="metrics-title">验证对照</h2><span class="section-detail">开发验证结果</span></div>
-    <div class="panel metrics-panel">
-      <div class="metrics-tools">
-        <div class="segment" id="metric-toggle" role="group" aria-label="选择验证指标数据集">
-          <button type="button" data-view="original" aria-pressed="false">原验证集</button>
-          <button type="button" data-view="extended" aria-pressed="true">扩充验证集</button>
-          <button type="button" data-view="phishing" aria-pressed="false">钓鱼检出</button>
+  <section class="sheet" id="page-detail" aria-labelledby="detail-title">
+    <h2 id="detail-title" data-text="detailTitle">首页与登录页细分</h2>
+    <p class="intro" data-text="detailIntro">正常组按已标注的页面类型统计，钓鱼组按 URL 形态分组。</p>
+    <div class="detail-columns">
+      <article aria-labelledby="normal-title">
+        <h3 id="normal-title" data-text="normalTitle">正常网址误报率</h3>
+        <div class="sheet-scroll" id="normal-detail" tabindex="0" role="region" aria-label="各类正常页面的误报率" data-label="normalRegion"></div>
+      </article>
+      <article aria-labelledby="phishing-title">
+        <h3 id="phishing-title" data-text="phishingTitle">钓鱼网址检出率</h3>
+        <div class="sheet-scroll" id="phishing-detail" tabindex="0" role="region" aria-label="各类钓鱼网址的检出率" data-label="phishingRegion"></div>
+      </article>
+    </div>
+    <p class="fine" data-text="shapeNote">钓鱼网址优先归入登录形态。其余网址中，「首页形态」指 HTTPS 根路径且无查询参数或片段。</p>
+  </section>
+  <section class="sheet" id="cohorts" aria-labelledby="cohort-title">
+    <h2 id="cohort-title" data-text="cohortsTitle">三组样本口径</h2>
+    <dl class="scope-list">
+      <dt data-text="initial600">初始 600 条</dt><dd data-text="initialDefinition">取原验证集的 600 条钓鱼网址，统计检出率。</dd>
+      <dt data-text="pageGroups">页面细分</dt><dd data-text="pageDefinition">使用 345 条已有正常页面，以及从 PhishTank 补入的 500 条已排重钓鱼网址。</dd>
+      <dt data-text="mixed">混合样本</dt><dd data-text="mixedDefinition">使用混合验证集的 1,200 条网址，正常和钓鱼各 600 条。</dd>
+    </dl>
+    <p class="fine" data-text="protocolNote">以上是项目内检测结果。正式封存测试按小组交接流程执行。</p>
+  </section>
+  <footer>
+    <nav aria-label="结果归档" data-label="archive">
+      <a href="../reports/dashboard-detection-metrics.json" data-text="evaluationRecord">检测运行记录</a>
+      <a href="member2-v2-results.md" data-text="v2Record">v2 训练记录</a>
+      <a href="member2-v3-results.md" data-text="v3Record">v3 训练记录</a>
+    </nav>
+    <details class="records" id="records">
+      <summary data-text="manualRecords">手动记录与交接</summary>
+      <p class="fine" data-text="manualNote">手动记录保存在这台浏览器。检测表引用保存版本的运行结果。</p>
+      <form id="record-form">
+        <div class="fields">
+          <label><span data-text="recordGroup">记录组</span><select id="record-dataset"><option value="original" data-text="originalRecord">原验证集开发记录</option><option value="extended" data-text="pageRecord">细分组正常样本记录</option></select></label>
+          <label><span data-text="modelVersion">版本与方法</span><select id="model"></select></label>
+          <label data-for="original"><span data-text="phishingDetected">检出钓鱼</span><input id="tp" type="number" min="0" max="600" step="1"></label>
+          <label data-for="original"><span data-text="normalFlagged">误报正常</span><input id="fp" type="number" min="0" max="600" step="1"></label>
+          <label data-for="original"><span data-text="optionalThreshold">阈值（可选）</span><input id="threshold" type="number" min="0" step="any"></label>
+          <label data-for="extended" hidden><span data-text="pageType">页面类型</span><select id="cohort"></select></label>
+          <label data-for="extended" hidden><span data-text="sampleCount">样本数</span><input id="cohort-total" type="number" min="1" step="1"></label>
+          <label data-for="extended" hidden><span data-text="falsePositives">误报条数</span><input id="cohort-fp" type="number" min="0" step="1"></label>
         </div>
-        <button type="button" class="primary" id="toggle-record" aria-expanded="false" aria-controls="record-form">录入结果</button>
-      </div>
-      <div id="metric-view"></div>
-      <form class="record-form" id="record-form" hidden>
-        <h3 id="record-title">原验证集结果</h3>
-        <div class="field-grid">
-          <div class="field"><label for="model">模型</label><select id="model"></select></div>
-          <label class="field" data-for="original">检出钓鱼（TP）<input id="tp" type="number" min="0" max="600" step="1" inputmode="numeric"></label>
-          <label class="field" data-for="original">误报正常（FP）<input id="fp" type="number" min="0" max="600" step="1" inputmode="numeric"></label>
-          <label class="field" data-for="original">阈值（可选）<input id="threshold" type="number" min="0" step="any" inputmode="decimal"></label>
-          <div class="field" data-for="extended" hidden><label for="cohort">页面类型</label><select id="cohort"></select></div>
-          <label class="field" data-for="extended" hidden>正常样本数<input id="cohort-total" type="number" min="1" step="1" inputmode="numeric"></label>
-          <label class="field" data-for="extended" hidden>误报条数<input id="cohort-fp" type="number" min="0" step="1" inputmode="numeric"></label>
-        </div>
-        <div class="form-actions"><button type="submit" class="primary">保存记录</button><span id="record-feedback" role="status" aria-live="polite"></span></div>
+        <div class="record-actions"><button type="submit" data-text="save">保存记录</button><span id="record-feedback" role="status"></span></div>
       </form>
-    </div>
-  </section>
-  <footer>数据快照 2026-12-01 · <a href="member2-v2-results.md">v2 验证记录</a> · <a href="../data/member2-v2/provisional/run_metrics.json">本轮运行记录</a> · 手动记录保存在当前浏览器</footer>
+      <div class="handoff-checks">
+        <label><input type="checkbox" data-handoff="reviewed"> <span data-text="reviewed">v2 域名隔离已复核</span></label>
+        <label><input type="checkbox" data-handoff="handedOff"> <span data-text="handedOff">封存材料已交接</span></label>
+      </div>
+    </details>
+  </footer>
 </main>
 <script>
 "use strict";
 const byId = id => document.getElementById(id);
-const count = value => value.toLocaleString("zh-CN");
-const percent = value => (100 * value).toFixed(2) + "%";
-const storageKey = "urlguard-training-board-v1";
-const modelNames = ["Rule-v1", "AI-v1", "AI-v1-LR", "Rule-v2", "AI-v2"];
-const modelLabels = {"AI-v1":"AI-v1 随机森林", "AI-v1-LR":"AI-v1 逻辑回归", "AI-v2":"AI-v2 随机森林"};
-const modelLabel = name => modelLabels[name] ?? name;
-const comparisonModels = [
-  {key:"AI-v1", detail:"随机森林"},
-  {key:"AI-v2", detail:"随机森林"},
-  {key:"Rule-v1", detail:"人工规则", startsGroup:true},
-  {key:"Rule-v2", detail:"人工规则"},
-  {key:"AI-v1-LR", detail:"逻辑回归", startsGroup:true},
-];
-const baseline = {tp:281, fp:6, threshold:20};
-const originalRun = {
-  "AI-v1": {tp:550, fp:5, threshold:0.5976774050602696},
-  "AI-v1-LR": {tp:510, fp:6, threshold:0.6304433688490793},
-  "Rule-v2": {tp:373, fp:6, threshold:20},
-  "AI-v2": {tp:538, fp:5, threshold:0.5074144840463128},
-};
-const category = [
-  {key:"homepage", label:"首页", total:71},
-  {key:"login", label:"登录页", total:99},
-  {key:"password", label:"改密码页", total:154},
-  {key:"inner", label:"未细分内页", total:21},
-  {key:"subdomain", label:"非 www 子域名", total:103},
-  {key:"all", label:"全部正常页面", total:345},
-];
-const extendedRun = {
-  "Rule-v1": {homepage:0, login:1, password:5, inner:4, subdomain:1, all:10},
-  "AI-v1": {homepage:26, login:95, password:154, inner:21, subdomain:97, all:296},
-  "AI-v1-LR": {homepage:31, login:66, password:127, inner:17, subdomain:60, all:241},
-  "Rule-v2": {homepage:0, login:0, password:0, inner:0, subdomain:0, all:0},
-  "AI-v2": {homepage:3, login:7, password:13, inner:9, subdomain:5, all:32},
-};
-const phishingGroups = [
-  {label:"像首页", total:262},
-  {label:"带子页面路径", total:250},
-  {label:"其他根路径", total:88},
-];
-const phishingDetected = {
-  "AI-v1":[213,250,87],
-  "AI-v2":[218,233,87],
-  "Rule-v1":[110,115,56],
-  "Rule-v2":[188,129,56],
-  "AI-v1-LR":[209,214,87],
-};
-const sets = {
-  original:{
-    legend:[{key:"normal",label:"正常"},{key:"phishing",label:"钓鱼"}],
-    rows:[
-      {label:"train.csv",role:"训练",values:[1800,1800],groups:3600},
-      {label:"val.csv",role:"调参",values:[600,600],groups:1200},
-      {label:"test.csv",role:"成员 3 保管",values:[600,600],groups:1200},
-    ],
-    note:"来源为原数据清单。训练集、验证集和测试集的类别比例均为 1:1。"
+const scores = {
+  "ai_v1_rf": {
+    "threshold": 0.5976774050602696,
+    "initial": {
+      "tp": 550,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 456,
+      "phishing": 500,
+      "fp": 296,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 154,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 26,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 142,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 95,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 22,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 21,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 230,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 62,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 567,
+      "phishing": 600,
+      "fp": 415,
+      "normal": 600
+    }
   },
-  extended:{
-    legend:category.slice(0,4),
-    rows:[
-      {label:"train_ext.csv",role:"补充训练",values:[212,271,454,71],groups:678},
-      {label:"val_ext.csv",role:"补充验证",values:[71,99,154,21],groups:226},
-      {label:"test_ext.csv",role:"成员 3 交接",values:[71,93,154,23],groups:227},
-    ],
-    note:"来源为扩充数据清单。1,694 条均为正常对照。子域名可与页面类型重叠。"
+  "ai_v1_lr": {
+    "threshold": 0.6304433688490793,
+    "initial": {
+      "tp": 510,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 431,
+      "phishing": 500,
+      "fp": 241,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 127,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 31,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 141,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 66,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 22,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 17,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 205,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 63,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 518,
+      "phishing": 600,
+      "fp": 376,
+      "normal": 600
+    }
   },
-};
-const stages = [
-  {id:"data", title:"数据准备", subtitle:"原始与扩充数据已划分", status:()=>"已就绪",
-   heading:"数据已划分", description:"原始数据用于开发基线。新增正常页面已按网站分组，扩充训练、验证和测试数据已保存。",
-   facts:[["原始训练集","3,600 条，钓鱼和正常各 1,800 条"],["原验证集","1,200 条，两类各 600 条"],["扩充数据","1,694 条正常网址，1,131 个网站组"],["域名隔离","ext 三份之间及与原 train / val 的交集均为 0"]]},
-  {id:"v1", title:"AI-v1 训练", subtitle:"随机森林 · 逻辑回归",
-   status:()=>originalRecord("AI-v1") && originalRecord("AI-v1-LR") ? "两种模型已验证" : "待训练",
-   heading:"AI-v1 训练", description:"用原始训练集拟合两种模型，在原验证集与 Rule-v1 对比。",
-   facts:[["训练","train.csv · 3,600 条"],["调参","val.csv · 1,200 条"],["主对照","16 个 URL 特征 · 随机森林"],["补充方法","2–5 字符片段 · TF-IDF · 逻辑回归"]]},
-  {id:"v2", title:"AI-v2 与 Rule-v2", subtitle:"随机森林 · 人工规则",
-   status:()=>state.reviewed ? "预实验完成 · 可复跑" : "预实验完成 · 待域名复核",
-   heading:"AI-v2 与 Rule-v2 开发验证", description:"随机森林加入 1,008 条正常页面。人工规则区分 URL 各字段，并调整免费托管子域名的分数。",
-   facts:[["AI-v2 训练","train.csv + train_ext.csv · 4,608 条"],["Rule-v2","原验证集检出 373/600 · 扩展误报 0/345"],["AI-v2","原验证集检出 538/600 · 扩展误报 32/345"],["域名复核","三份 ext 与原封存 test 的网站组交集"]]},
-  {id:"test", title:"正式对照", subtitle:"成员 3 · 模型与规则冻结",
-   status:()=>state.handedOff ? "已交接" : "待冻结",
-   heading:"正式对照", description:"成员 3 在统一环境里用同一批封存数据评估两个规则版本和两个 AI 版本。",
-   facts:[["原 test","钓鱼召回、正常误报、F1 和混淆矩阵"],["test_ext","分页面类型统计误报数和误报率"],["交接文件","模型、阈值、SHA256、依赖和推理命令"],["参评版本","Rule-v1、Rule-v2、AI-v1、AI-v2"]]},
-];
-function readState() {
-  try {
-    const value = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    return {
-      original:value.original && typeof value.original === "object" ? value.original : {},
-      extended:value.extended && typeof value.extended === "object" ? value.extended : {},
-      reviewed:value.reviewed === true, handedOff:value.handedOff === true
-    };
-  } catch {
-    return {original:{},extended:{},reviewed:false,handedOff:false};
+  "ai_v2_rf": {
+    "threshold": 0.5074144840463128,
+    "initial": {
+      "tp": 538,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 437,
+      "phishing": 500,
+      "fp": 32,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 13,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 3,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 144,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 7,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 14,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 9,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 217,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 62,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 525,
+      "phishing": 600,
+      "fp": 114,
+      "normal": 600
+    }
+  },
+  "ai_v2_lr": {
+    "threshold": 0.5518707315920355,
+    "initial": {
+      "tp": 495,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 424,
+      "phishing": 500,
+      "fp": 8,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 1,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 140,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 4,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 18,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 3,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 204,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 62,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 477,
+      "phishing": 600,
+      "fp": 121,
+      "normal": 600
+    }
+  },
+  "ai_v3_rf": {
+    "threshold": 0.47682234694590575,
+    "initial": {
+      "tp": 537,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 446,
+      "phishing": 500,
+      "fp": 24,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 14,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 1,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 163,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 6,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 13,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 3,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 207,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 63,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 529,
+      "phishing": 600,
+      "fp": 43,
+      "normal": 600
+    }
+  },
+  "ai_v3_lr": {
+    "threshold": 0.48139927160627277,
+    "initial": {
+      "tp": 531,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 446,
+      "phishing": 500,
+      "fp": 17,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 10,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 2,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 158,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 3,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 14,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 2,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 212,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 62,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 511,
+      "phishing": 600,
+      "fp": 42,
+      "normal": 600
+    }
+  },
+  "rule_v1": {
+    "threshold": 20.0,
+    "initial": {
+      "tp": 281,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 234,
+      "phishing": 500,
+      "fp": 10,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 5,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 77,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 1,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 9,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 4,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 95,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 53,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 282,
+      "phishing": 600,
+      "fp": 71,
+      "normal": 600
+    }
+  },
+  "rule_v2": {
+    "threshold": 20.0,
+    "initial": {
+      "tp": 373,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 259,
+      "phishing": 500,
+      "fp": 0,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 98,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 11,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 99,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 51,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 350,
+      "phishing": 600,
+      "fp": 10,
+      "normal": 600
+    }
+  },
+  "rule_v3": {
+    "threshold": 20.0,
+    "initial": {
+      "tp": 373,
+      "phishing": 600,
+      "fp": 0,
+      "normal": 0
+    },
+    "page_detail": {
+      "tp": 259,
+      "phishing": 500,
+      "fp": 0,
+      "normal": 345
+    },
+    "page_groups": {
+      "change_password": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 154
+      },
+      "homepage": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 71
+      },
+      "homepage_like": {
+        "tp": 98,
+        "phishing": 185,
+        "fp": 0,
+        "normal": 0
+      },
+      "login": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 99
+      },
+      "login_like": {
+        "tp": 11,
+        "phishing": 22,
+        "fp": 0,
+        "normal": 0
+      },
+      "non_root_untyped": {
+        "tp": 0,
+        "phishing": 0,
+        "fp": 0,
+        "normal": 21
+      },
+      "other_inner": {
+        "tp": 99,
+        "phishing": 230,
+        "fp": 0,
+        "normal": 0
+      },
+      "other_root": {
+        "tp": 51,
+        "phishing": 63,
+        "fp": 0,
+        "normal": 0
+      }
+    },
+    "mixed": {
+      "tp": 350,
+      "phishing": 600,
+      "fp": 10,
+      "normal": 600
+    }
   }
+};
+const hybrids = {
+  "random_forest": {
+    "ordinary_thresholds": {
+      "random_forest": 0.47682234694590575,
+      "manual_rules": 20.0
+    },
+    "high_thresholds": {
+      "random_forest": 0.8,
+      "manual_rules": 60
+    },
+    "cohorts": {
+      "initial": {
+        "alert": {
+          "phishing": 442,
+          "normal": 0
+        },
+        "review": {
+          "phishing": 96,
+          "normal": 0
+        },
+        "low_risk": {
+          "phishing": 62,
+          "normal": 0
+        }
+      },
+      "page_detail": {
+        "alert": {
+          "phishing": 382,
+          "normal": 1
+        },
+        "review": {
+          "phishing": 65,
+          "normal": 23
+        },
+        "low_risk": {
+          "phishing": 53,
+          "normal": 321
+        }
+      },
+      "mixed": {
+        "alert": {
+          "phishing": 425,
+          "normal": 6
+        },
+        "review": {
+          "phishing": 106,
+          "normal": 42
+        },
+        "low_risk": {
+          "phishing": 69,
+          "normal": 552
+        }
+      }
+    }
+  },
+  "logistic_regression": {
+    "ordinary_thresholds": {
+      "logistic_regression": 0.48139927160627277,
+      "manual_rules": 20.0
+    },
+    "high_thresholds": {
+      "logistic_regression": 0.8,
+      "manual_rules": 60
+    },
+    "cohorts": {
+      "initial": {
+        "alert": {
+          "phishing": 451,
+          "normal": 0
+        },
+        "review": {
+          "phishing": 87,
+          "normal": 0
+        },
+        "low_risk": {
+          "phishing": 62,
+          "normal": 0
+        }
+      },
+      "page_detail": {
+        "alert": {
+          "phishing": 378,
+          "normal": 2
+        },
+        "review": {
+          "phishing": 69,
+          "normal": 15
+        },
+        "low_risk": {
+          "phishing": 53,
+          "normal": 328
+        }
+      },
+      "mixed": {
+        "alert": {
+          "phishing": 423,
+          "normal": 10
+        },
+        "review": {
+          "phishing": 94,
+          "normal": 35
+        },
+        "low_risk": {
+          "phishing": 83,
+          "normal": 555
+        }
+      }
+    }
+  }
+};
+const copy = {
+  title:["检测版本对照","Detection results by version"],
+  subtitle:["三个检测组使用相同的检测版本及各自保存的阈值。","All three cohorts use the same detector versions and their saved thresholds."],
+  navigation:["看板导航","Dashboard navigation"],
+  language:["显示语言","Display language"],
+  overviewLink:["版本总表","Overview"],
+  thresholdLabel:["阈值","Cutoff"],
+  hybridLink:["混合判定","Hybrid triage"],
+  hybridTitle:["v3 混合判定对比","v3 hybrid triage comparison"],
+  hybridIntro:["双方命中或任一方达到高阈值即报警。单方普通命中列入存疑复核，双方均未命中标为低风险。","Raise an alert if both detectors flag the URL or either reaches its high threshold. Review a single ordinary flag. If neither flags it, mark it as low risk."],
+  hybridRegion:["混合策略的三档判定","Three-way hybrid triage"],
+  hybridNote:["百分比按同组同类样本计算。低风险表示双方均未触发，仍可能包含漏检。","Percentages use the total for each true class in each cohort. Low risk means neither detector fired and can include missed phishing URLs."],
+  hybridScroll:["窄屏可横向滚动查看三档结果。","Scroll horizontally to see all three outcomes."],
+  hybridCohort:["检测组","Cohort"],
+  alert:["自动报警","Automatic alert"],
+  review:["存疑复核","Needs review"],
+  low_risk:["低风险","Low risk"],
+  phishingLabel:["钓鱼网址","Phishing URLs"],
+  benignLabel:["正常网址","Benign URLs"],
+  ordinaryThresholds:["普通阈值","Ordinary thresholds"],
+  highThresholds:["高阈值","High thresholds"],
+  pageGroups:["页面细分","Page groups"],
+  cohortsLink:["样本口径","Cohorts"],
+  overviewTitle:["三组检测结果","Detection results across three cohorts"],
+  overviewIntro:["百分比下方保留条数与分母。检出指识别钓鱼，误报指把正常网址判为钓鱼。","Percentages include counts and denominators. Recall measures detected phishing URLs. The false positive rate measures benign URLs flagged as phishing."],
+  scrollHint:["窄屏可横向滚动总表。","Scroll horizontally to compare all columns on narrow screens."],
+  overviewRegion:["三组检测数据的版本总表","Version comparison across the three cohorts"],
+  ruleV3Note:["v3 按混合验证集上的平衡正确率选阈值。人工规则沿用 v2 的条件和权重。","The v3 thresholds maximize balanced accuracy on the mixed validation cohort. Manual rules retain the v2 conditions and weights."],
+  detailTitle:["首页与登录页细分","Homepage and login page breakdown"],
+  detailIntro:["正常组按已标注的页面类型统计，钓鱼组按 URL 形态分组。","Benign pages are grouped by their recorded page types. Phishing URLs are grouped by URL structure."],
+  normalTitle:["正常网址误报率","False positive rate for benign URLs"],
+  phishingTitle:["钓鱼网址检出率","Recall for phishing URLs"],
+  normalRegion:["各类正常页面的误报率","False positive rate by benign page type"],
+  phishingRegion:["各类钓鱼网址的检出率","Phishing recall by URL structure"],
+  shapeNote:["钓鱼网址优先归入登录形态。其余网址中，「首页形态」指 HTTPS 根路径且无查询参数或片段。","Login-like URLs are grouped first. Among the remaining URLs, homepage-like means an HTTPS root URL with no query or fragment."],
+  cohortsTitle:["三组样本口径","Evaluation cohorts"],
+  initial600:["初始 600 条","Initial 600 URLs"],
+  initialDefinition:["取原验证集的 600 条钓鱼网址，统计检出率。","The 600 phishing URLs from the original validation set, used to measure recall."],
+  pageDefinition:["使用 345 条已有正常页面，以及从 PhishTank 补入的 500 条已排重钓鱼网址。","The 345 existing benign pages and 500 deduplicated phishing URLs from PhishTank."],
+  mixedDefinition:["使用混合验证集的 1,200 条网址，正常和钓鱼各 600 条。","The 1,200 URLs in the mixed validation set, split evenly between benign and phishing."],
+  protocolNote:["以上是项目内检测结果。正式封存测试按小组交接流程执行。","These are project evaluation results. The formal holdout test follows the team’s handoff protocol."],
+  archive:["结果归档","Result archive"],
+  evaluationRecord:["检测运行记录","Evaluation run record"],
+  v2Record:["v2 训练记录","v2 training notes"],
+  v3Record:["v3 训练记录","v3 training notes"],
+  manualRecords:["手动记录与交接","Manual records and handoff"],
+  manualNote:["手动记录保存在这台浏览器。检测表引用保存版本的运行结果。","Manual records are stored in this browser. The tables above show results from the saved model versions."],
+  recordGroup:["记录组","Record group"],
+  originalRecord:["原验证集开发记录","Original validation notes"],
+  pageRecord:["细分组正常样本记录","Benign page-group notes"],
+  modelVersion:["版本与方法","Version and method"],
+  phishingDetected:["检出钓鱼","Phishing detections"],
+  normalFlagged:["误报正常","Benign URLs flagged"],
+  optionalThreshold:["阈值（可选）","Threshold (optional)"],
+  pageType:["页面类型","Page type"],
+  sampleCount:["样本数","Sample count"],
+  falsePositives:["误报条数","False positive count"],
+  save:["保存记录","Save record"],
+  reviewed:["v2 域名隔离已复核","v2 domain separation reviewed"],
+  handedOff:["封存材料已交接","Holdout materials handed off"],
+  saved:["已保存。","Saved."],
+  storageUnavailable:["本页已记录。浏览器存储暂不可用。","Recorded for this session. Browser storage is unavailable."],
+  invalidFalsePositives:["误报条数应介于 0 和样本数之间。","Enter a false positive count between 0 and the sample count."],
+  randomForest:["随机森林","Random forest"],
+  logisticRegression:["逻辑回归","Logistic regression"],
+  rules:["人工规则","Manual rules"],
+  homepage:["首页","Homepage"],
+  login:["登录页","Login page"],
+  changePassword:["改密码页","Password change"],
+  otherInner:["其他内页","Other inner pages"],
+  homepageLike:["首页形态","Homepage-like"],
+  loginLike:["登录形态","Login-like"],
+  otherRoot:["其他根网址","Other root URLs"],
+  subdomain:["非 www 子域名","Non-www subdomains"],
+  allNormal:["全部正常页面","All benign pages"],
+  version:["版本","Version"],
+  method:["方法","Method"],
+  detection:["检测","detection"],
+  initial:["初始钓鱼","Initial phishing"],
+  mixed:["混合样本","Mixed cohort"],
+  recall:["钓鱼检出率","Phishing recall"],
+  falsePositiveRate:["正常误报率","False positive rate"],
+  urls:["条","URLs"],
+  overviewTable:["v1 至 v3 三组检测结果","v1 to v3 results for all three cohorts"],
+  normalTable:["正常页面误报明细","False positive rates by benign page type"],
+  phishingTable:["钓鱼页面形态检出明细","Phishing recall by URL structure"],
+};
+const languageKey = "urlguard-dashboard-language";
+let language = "zh-CN";
+try {
+  if (localStorage.getItem(languageKey) === "en") language = "en";
+} catch {}
+const t = key => copy[key][language === "en" ? 1 : 0];
+
+const versions = [
+  {label:"v1", methods:[
+    {key:"ai_v1_rf", previous:"AI-v1", label:"randomForest"},
+    {key:"ai_v1_lr", previous:"AI-v1-LR", label:"logisticRegression"},
+    {key:"rule_v1", previous:"Rule-v1", label:"rules"},
+  ]},
+  {label:"v2", methods:[
+    {key:"ai_v2_rf", previous:"AI-v2", label:"randomForest"},
+    {key:"ai_v2_lr", previous:"AI-v2-LR", label:"logisticRegression"},
+    {key:"rule_v2", previous:"Rule-v2", label:"rules"},
+  ]},
+  {label:"v3", methods:[
+    {key:"ai_v3_rf", label:"randomForest"},
+    {key:"ai_v3_lr", label:"logisticRegression"},
+    {key:"rule_v3", label:"rules"},
+  ]},
+];
+const normalGroups = [
+  ["homepage","homepage"], ["login","login"], ["change_password","changePassword"], ["non_root_untyped","otherInner"],
+];
+const phishingGroups = [
+  ["homepage_like","homepageLike"], ["login_like","loginLike"], ["other_root","otherRoot"], ["other_inner","otherInner"],
+];
+const firstColumns = '<colgroup><col class="version-column"><col class="method-column"></colgroup>';
+function columnLabels(rowspan = 1) {
+  return '<th class="version-head" scope="col" rowspan="'+rowspan+'">'+t("version")+'</th>'+
+    '<th class="method-head" scope="col" rowspan="'+rowspan+'">'+t("method")+'</th>';
 }
-let state = readState();
-let currentStage = "v2";
-let datasetView = "extended";
-let metricView = "extended";
-let recording = false;
-function saveState() {
+const number = value => value.toLocaleString(language);
+
+function ratioCell(hits, total) {
+  return '<td><span class="metric-rate">'+(hits/total*100).toFixed(2)+'%</span>'+
+    '<span class="metric-count">'+number(hits)+' / '+number(total)+'</span></td>';
+}
+function rows(cells, showThreshold = false) {
+  return versions.map(version=>'<tbody data-version="'+version.label+'">'+version.methods.map((method,i)=>{
+    const versionHeader = i === 0 ?
+      '<th scope="rowgroup" class="version-cell" rowspan="'+version.methods.length+'"><span class="version-id">'+version.label+'</span> '+t("detection")+'</th>' : "";
+    const result = scores[method.key];
+    const cutoff = showThreshold && version.label === "v3" ?
+      '<span class="method-threshold">'+t("thresholdLabel")+' '+number(Number(result.threshold.toFixed(4)))+'</span>' : "";
+    return '<tr data-method="'+method.key+'">'+versionHeader+'<th scope="row" class="method-cell">'+t(method.label)+cutoff+'</th>'+
+      cells(result)+'</tr>';
+  }).join("")+'</tbody>').join("");
+}
+function overview() {
+  const first = scores.ai_v1_rf;
+  const groups = [
+    {label:"initial", size:first.initial.phishing, metrics:["recall"]},
+    {label:"pageGroups", size:first.page_detail.normal+first.page_detail.phishing, metrics:["recall","falsePositiveRate"]},
+    {label:"mixed", size:first.mixed.normal+first.mixed.phishing, metrics:["recall","falsePositiveRate"]},
+  ];
+  return '<table class="score-table overview" aria-label="'+t("overviewTable")+'">'+firstColumns+
+    groups.map(x=>'<colgroup span="'+x.metrics.length+'"></colgroup>').join("")+
+    '<thead><tr>'+columnLabels(2)+groups.map(x=>
+      '<th scope="colgroup" colspan="'+x.metrics.length+'"><span class="dataset-label">'+t(x.label)+
+      '</span><span class="dataset-size">'+number(x.size)+' '+t("urls")+'</span></th>').join("")+'</tr>'+
+    '<tr>'+groups.flatMap(x=>x.metrics).map(x=>'<th scope="col">'+t(x)+'</th>').join("")+'</tr></thead>'+
+    rows(({initial,page_detail:page,mixed})=>ratioCell(initial.tp,initial.phishing)+ratioCell(page.tp,page.phishing)+
+      ratioCell(page.fp,page.normal)+ratioCell(mixed.tp,mixed.phishing)+ratioCell(mixed.fp,mixed.normal), true)+'</table>';
+}
+function detailTable(groups, positive) {
+  const metric = positive ? "tp" : "fp";
+  const base = positive ? "phishing" : "normal";
+  const title = t(positive ? "phishingTable" : "normalTable");
+  return '<table class="score-table detail" aria-label="'+title+'">'+firstColumns+'<colgroup span="'+groups.length+'"></colgroup>'+
+    '<thead><tr>'+columnLabels()+groups.map(([id,label])=>
+      '<th scope="col">'+t(label)+'<span class="dataset-size">'+number(scores.ai_v1_rf.page_groups[id][base])+' '+t("urls")+'</span></th>').join("")+'</tr></thead>'+
+    rows(row=>groups.map(([id])=>ratioCell(row.page_groups[id][metric],row.page_groups[id][base])).join(""))+'</table>';
+}
+
+const hybridMethods = [["random_forest", "randomForest"], ["logistic_regression", "logisticRegression"]];
+
+function hybridTable() {
+  const decisions = ["alert", "review", "low_risk"];
+  const labels = ["phishing", "normal"];
+  const columnLabels = ["phishingLabel", "benignLabel"];
+  const cohorts = [["initial", "initial600"], ["page_detail", "pageGroups"], ["mixed", "mixed"]];
+  const cols = decisions.map(() => '<colgroup span="2"></colgroup>').join("");
+  const header = decisions.map(key => '<th scope="colgroup" colspan="2">'+t(key)+'</th>').join("");
+  const subheader = decisions.flatMap(() => columnLabels).map(key => '<th scope="col">'+t(key)+'</th>').join("");
+  const bodies = hybridMethods.map(([method, name]) => {
+    const rows = cohorts.map(([key, label]) => {
+      const group = hybrids[method].cohorts[key];
+      const totals = labels.map(label => decisions.reduce((sum, decision) => sum + group[decision][label], 0));
+      const cells = decisions.flatMap(decision => labels.map((label, i) =>
+        totals[i] ? ratioCell(group[decision][label], totals[i]) : '<td>—</td>'
+      ));
+      return '<tr data-cohort="'+key+'"><th class="version-cell" scope="row">'+t(label)+'</th>'+cells.join("")+'</tr>';
+    });
+    return '<tbody data-hybrid="'+method+'"><tr><th class="hybrid-method" colspan="7" scope="rowgroup">'+
+      t(name)+' + '+t("rules")+'</th></tr>'+rows.join("")+'</tbody>';
+  });
+  return '<table class="score-table overview hybrid-table" aria-label="'+t("hybridRegion")+'">'+
+    '<colgroup><col class="version-column"></colgroup>'+cols+'<thead><tr>'+
+    '<th class="version-head" scope="col" rowspan="2">'+t("hybridCohort")+'</th>'+header+
+    '</tr><tr>'+subheader+'</tr></thead>'+bodies.join("")+'</table>';
+}
+
+const storageKey = "urlguard-training-board-v1";
+const legacyMethods = versions.slice(0,2).flatMap(version=>version.methods);
+const legacyOriginalFP = {"AI-v1":5, "AI-v1-LR":6, "AI-v2":5, "AI-v2-LR":6, "Rule-v2":6};
+const savedGroups = [...normalGroups, ["subdomain","subdomain"], ["all","allNormal"]];
+const subdomainFP = {"AI-v1":97, "AI-v1-LR":60, "Rule-v1":1, "AI-v2":5, "AI-v2-LR":2, "Rule-v2":0};
+let state;
+try {
+  const record = JSON.parse(localStorage.getItem(storageKey) || "{}") ?? {};
+  state = {
+    ...record,
+    original:record.original && typeof record.original === "object" ? record.original : {},
+    extended:record.extended && typeof record.extended === "object" ? record.extended : {},
+  };
+} catch {
+  state = {original:{}, extended:{}};
+}
+const form = byId("record-form");
+const recordStatus = byId("record-feedback");
+let feedback = "";
+function setFeedback(key = "") {
+  feedback = key;
+  recordStatus.textContent = key ? t(key) : "";
+}
+function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
-    return true;
-  } catch { return false; }
-}
-function showStage(id) {
-  currentStage = id;
-  const selected = stages.find(stage => stage.id === id);
-  byId("stage-list").innerHTML = stages.map((stage,index) =>
-    '<button type="button" data-stage="' + stage.id + '" aria-pressed="' + (stage.id === id) + '">' +
-    '<span class="stage-number" aria-hidden="true">0' + (index+1) + '</span><span><b>' + stage.title +
-    '</b><small>' + stage.status() + ' · ' + stage.subtitle + '</small></span></button>').join("");
-  const status = selected.status();
-  const wait = status.startsWith("待");
-  const factHtml = selected.facts.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join("");
-  const toggle = id === "v2" ?
-    '<label class="checkline"><input type="checkbox" data-state="reviewed"' + (state.reviewed ? ' checked' : '') + '>成员 3 已确认与原封存测试集的网站组隔离</label>' :
-    id === "test" ? '<label class="checkline"><input type="checkbox" data-state="handedOff"' + (state.handedOff ? ' checked' : '') + '>冻结材料已交给成员 3</label>' : "";
-  byId("stage-panel").innerHTML = '<div class="stage-top"><h3>'+selected.heading+'</h3><span class="chip'+(wait?' wait':'')+'">'+status+'</span></div><p>'+selected.description+'</p><dl class="stage-facts">'+factHtml+'</dl>'+toggle;
-}
-function setPressed(container, view) {
-  for (const button of byId(container).querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.view === view));
-}
-function drawDataset(view) {
-  datasetView = view;
-  setPressed("dataset-toggle", view);
-  const {rows,legend,note} = sets[view];
-  const total = row => row.values.reduce((sum,n)=>sum+n,0);
-  const maximum = view==="original" ? 3600 : 1200;
-  const ticks = [0,1,2,3,4].map(i=>'<span>'+count(i*maximum/4)+'</span>').join("");
-  const legendHtml = legend.map(item=>'<span class="legend-item"><span class="swatch" aria-hidden="true" data-color="'+item.key+'"></span>'+item.label+'</span>').join("");
-  const bars = rows.map(row=>{
-    const accessible = row.values.map((value,index)=>legend[index].label+" "+count(value)+" 条").join("，");
-    const segments = row.values.map((value,index)=>'<span data-color="'+legend[index].key+'" style="width:'+(100*value/maximum)+'%" title="'+legend[index].label+' '+count(value)+' 条"></span>').join("");
-    return '<div class="plot-row"><div class="split-label">'+row.label+'<small>'+row.role+'</small></div><div class="plot-track" role="img" aria-label="'+accessible+'">'+segments+'</div><div class="plot-value"><b>'+count(total(row))+' 条</b><span>'+count(row.groups)+' 网站组</span></div></div>';
-  }).join("");
-  byId("dataset-view").innerHTML='<div class="legend">'+legendHtml+'</div><div class="plot-row plot-axis"><span>数据文件</span><div class="ticks">'+ticks+'</div><span>样本数（条）</span></div>'+bars+'<p class="plot-notes">'+note+'</p>';
-}
-const validInt = (value,min,max) => Number.isSafeInteger(value) && value >= min && value <= max;
-function originalRecord(model) {
-  if (model === "Rule-v1") return baseline;
-  const value = state.original[model];
-  return value && validInt(value.tp,0,600) && validInt(value.fp,0,600) ? value : originalRun[model] ?? null;
-}
-function extendedRecord(model,cohort) {
-  const value = state.extended[model]?.[cohort];
-  if (value && validInt(value.total,1,Number.MAX_SAFE_INTEGER) && validInt(value.fp,0,value.total)) return value;
-  const fp = extendedRun[model]?.[cohort];
-  const total = category.find(item=>item.key === cohort)?.total;
-  return Number.isInteger(fp) && total ? {fp,total} : null;
-}
-function outcomeCell(value,total,className = "") {
-  return '<td class="'+className+'"><span class="metric-count"><strong>'+count(value)+'</strong>/'+count(total)+'</span>'+
-    '<span class="metric-rate">'+percent(value/total)+'</span></td>';
-}
-function comparisonRows(renderCells) {
-  return comparisonModels.map(model=>
-    '<tr'+(model.startsGroup ? ' class="metric-group-start"' : '')+'><th scope="row"><span class="metric-model">'+
-    model.key+'</span><span class="metric-model-detail">'+model.detail+'</span></th>'+renderCells(model.key)+'</tr>'
-  ).join("");
-}
-function originalMetrics() {
-  const summary = comparisonRows(model=>{
-    const {tp,fp} = originalRecord(model);
-    return outcomeCell(tp,600)+outcomeCell(fp,600);
-  });
-  const details = comparisonRows(model=>{
-    const {tp,fp,threshold} = originalRecord(model);
-    const precision = tp+fp ? tp/(tp+fp) : 0;
-    const f1 = 2*tp/(tp+fp+600);
-    const cutoff = Number.isFinite(threshold) ? (Number.isInteger(threshold) ? threshold : threshold.toFixed(4)) : "—";
-    return '<td>'+percent(precision)+'</td><td>'+f1.toFixed(4)+'</td><td>'+cutoff+'</td>';
-  });
-  return '<p class="metric-intro">原验证集有 <strong>600 条钓鱼网址</strong>和 <strong>600 条正常网址</strong>。</p>'+
-    '<table class="metric-table" aria-label="原验证集结果"><thead><tr><th scope="col">模型</th>'+
-    '<th scope="col">抓到的钓鱼网址</th><th scope="col">错判的正常网址</th></tr></thead><tbody>'+summary+'</tbody></table>'+
-    '<details class="metric-details"><summary>查看精确率、F1 和阈值</summary><table class="metric-table" aria-label="原验证集详细指标">'+
-    '<thead><tr><th scope="col">模型</th><th scope="col">精确率</th><th scope="col">F1</th><th scope="col">阈值</th></tr></thead>'+
-    '<tbody>'+details+'</tbody></table></details><p class="metric-notes">误报预算为 6 条。v2 为开发预实验。</p>';
-}
-function extendedMetrics() {
-  const columns = [category.at(-1),...category.slice(0,-1)];
-  const headers = columns.map(({key,label})=>
-    '<th scope="col"'+(key === "all" ? ' class="metric-total"' : '')+'>'+label+'</th>'
-  ).join("");
-  const rows = comparisonRows(model=>columns.map(({key})=>{
-    const {fp,total} = extendedRecord(model,key);
-    return outcomeCell(fp,total,key === "all" ? "metric-total" : "");
-  }).join(""));
-  return '<p class="metric-intro">这组网址都是正常的。每格上方是 <strong>误报条数 / 样本数</strong>，下方是误报率。误报是指把正常网址错判成钓鱼。</p>'+
-    '<div class="metric-matrix"><p class="metric-scroll-hint">左右滑动查看更多页面类型。</p>'+
-    '<div class="metric-matrix-scroll" tabindex="0" role="region" aria-label="按模型和页面类型查看误报">'+
-    '<table class="metric-table" aria-label="扩充验证集误报对照"><colgroup><col class="metric-model-column"><col span="'+columns.length+'"></colgroup>'+
-    '<thead><tr><th scope="col">模型</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
-    '<p class="metric-notes">「非 www 子域名」是交叉统计，同一条网址也会出现在对应的页面类型里。当前数据待成员 3 复核域名隔离。</p>';
-}
-function phishingMetrics() {
-  const total = phishingGroups.reduce((sum, group)=>sum+group.total, 0);
-  const headers = phishingGroups.map(group=>'<th scope="col">'+group.label+'</th>').join("");
-  const rows = comparisonRows(model=>{
-    const detected = phishingDetected[model];
-    return outcomeCell(detected.reduce((sum, value)=>sum+value, 0),total,"metric-total")+
-      phishingGroups.map((group,index)=>outcomeCell(detected[index],group.total)).join("");
-  });
-  const aiV2 = phishingDetected["AI-v2"];
-  const detected = aiV2.reduce((sum, value)=>sum+value, 0);
-  const missed = total-detected;
-  const homepageMissed = phishingGroups[0].total-aiV2[0];
-  const correctAll = detected+600-originalRun["AI-v2"].fp;
-  return '<p class="metric-intro">原验证集的 600 条钓鱼网址。每格上方是 <strong>检出数 / 样本数</strong>，下方是检出率。</p>'+
-    '<div class="metric-matrix phishing-matrix"><p class="metric-scroll-hint">左右滑动查看更多网址形态。</p>'+
-    '<div class="metric-matrix-scroll" tabindex="0" role="region" aria-label="按模型和网址形态查看检出结果">'+
-    '<table class="metric-table" aria-label="钓鱼网址检出对照"><colgroup><col class="metric-model-column"><col span="4"></colgroup>'+
-    '<thead><tr><th scope="col">模型</th><th scope="col" class="metric-total">全部钓鱼网址</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>'+
-    '<p class="metric-intro" style="margin-top:12px"><strong>AI-v2 漏掉 '+missed+' 条</strong>，其中 '+homepageMissed+' 条像首页。计入原验证集的 600 条正常网址后，整体正确率为 <strong>'+percent(correctAll/(total+600))+'</strong>。</p>'+
-    '<p class="metric-notes">「像首页」指 HTTPS 根路径且无查询参数或片段。分组依据是网址字符串。</p>';
-}
-function drawMetrics(view) {
-  metricView = view;
-  setPressed("metric-toggle",view);
-  const content = byId("metric-view");
-  const detailsOpen = content.querySelector("details")?.open;
-  const fixedResults = view === "phishing";
-  byId("toggle-record").hidden = fixedResults;
-  byId("record-form").hidden = fixedResults || !recording;
-  const render = {original:originalMetrics, extended:extendedMetrics, phishing:phishingMetrics};
-  content.innerHTML = render[view]();
-  if (view === "original" && detailsOpen) content.querySelector("details").open = true;
-}
-function showFeedback(message, error = false) {
-  const feedback = byId("record-feedback");
-  feedback.textContent = message;
-  feedback.classList.toggle("error",error);
+    setFeedback("saved");
+  } catch {
+    setFeedback("storageUnavailable");
+  }
 }
 function fillRecord() {
-  const model = byId("model").value;
-  if (metricView === "original") {
-    const result = originalRecord(model);
-    byId("tp").value = result?.tp ?? "";
-    byId("fp").value = result?.fp ?? "";
-    byId("threshold").value = result?.threshold ?? "";
-    if (model.startsWith("AI")) byId("threshold").max = "1";
+  const key = byId("model").value;
+  const method = legacyMethods.find(x=>x.previous === key);
+  const saved = scores[method.key];
+  if (byId("record-dataset").value === "original") {
+    const entry = state.original[key] ?? {tp:saved.initial.tp, fp:legacyOriginalFP[key], threshold:saved.threshold};
+    byId("tp").value = entry.tp;
+    byId("fp").value = entry.fp;
+    byId("threshold").value = entry.threshold ?? "";
+    if (key.startsWith("AI")) byId("threshold").max = "1";
     else byId("threshold").removeAttribute("max");
   } else {
-    const cohort = category.find(item=>item.key === byId("cohort").value);
-    const record = extendedRecord(model,cohort.key);
-    byId("cohort-total").value = record?.total ?? cohort.total;
-    byId("cohort-fp").value = record?.fp ?? "";
+    const group = byId("cohort").value;
+    const preset = group === "subdomain" ? {normal:103, fp:subdomainFP[key]} :
+      group === "all" ? saved.page_detail : saved.page_groups[group];
+    const entry = state.extended[key]?.[group] ?? {total:preset.normal, fp:preset.fp};
+    byId("cohort-total").value = entry.total;
+    byId("cohort-fp").value = entry.fp;
   }
-  showFeedback("");
+  setFeedback();
 }
-function configureEditor() {
-  const extended = metricView === "extended";
-  byId("record-title").textContent = extended ? "录入扩充验证集误报" : "录入原验证集结果";
-  const allowed = extended ? modelNames : modelNames.filter(m=>m !== "Rule-v1");
-  const selected = byId("model").value || "AI-v1";
-  byId("model").replaceChildren(...allowed.map(model=>new Option(modelLabel(model),model)));
-  byId("model").value = allowed.includes(selected) ? selected : "AI-v1";
-  for (const field of byId("record-form").querySelectorAll("[data-for]")) {
-    const visible = field.dataset.for === metricView;
-    field.hidden = !visible;
+function configureRecord() {
+  const dataset = byId("record-dataset").value;
+  const picked = byId("model").value;
+  const allowed = legacyMethods.filter(x=>dataset === "extended" || x.previous !== "Rule-v1");
+  byId("model").replaceChildren(...allowed.map(x=>new Option(x.previous+" · "+t(x.label),x.previous)));
+  byId("model").value = allowed.some(x=>x.previous === picked) ? picked : allowed[0].previous;
+  for (const field of form.querySelectorAll("[data-for]")) {
+    const active = field.dataset.for === dataset;
+    field.hidden = !active;
     const control = field.querySelector("input,select");
-    control.disabled = !visible;
-    control.required = visible && control.id !== "threshold";
+    control.disabled = !active;
+    control.required = active && control.id !== "threshold";
   }
   fillRecord();
 }
-byId("cohort").replaceChildren(...category.map(c=>new Option(c.label,c.key)));
+byId("cohort").replaceChildren(...savedGroups.map(([id,label])=>new Option(t(label),id)));
 byId("cohort").value = "login";
-byId("stage-list").addEventListener("click",event=>{
-  const button = event.target.closest("[data-stage]");
-  if (!button) return;
-  showStage(button.dataset.stage);
-  byId("stage-list").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
-});
-byId("stage-panel").addEventListener("change", event=>{
-  const field = event.target.dataset.state;
-  if (!["reviewed","handedOff"].includes(field)) return;
-  state[field] = event.target.checked;
-  const saved = saveState();
-  showStage(currentStage);
-  const checkbox = byId("stage-panel").querySelector("input");
-  checkbox.focus({preventScroll:true});
-  if (!saved) {
-    const notice = document.createElement("p");
-    notice.setAttribute("role","status");
-    notice.textContent = "浏览器未允许本地保存，状态仅保留到本页关闭。";
-    byId("stage-panel").append(notice);
-  }
-});
-byId("dataset-toggle").addEventListener("click", event=>{
-  const button = event.target.closest("[data-view]");
-  if (button && button.dataset.view !== datasetView) drawDataset(button.dataset.view);
-});
-byId("metric-toggle").addEventListener("click", event=>{
-  const button = event.target.closest("[data-view]");
-  if (!button || button.dataset.view === metricView) return;
-  drawMetrics(button.dataset.view);
-  if (recording && metricView !== "phishing") configureEditor();
-});
-byId("toggle-record").addEventListener("click",()=>{
-  recording = !recording;
-  byId("record-form").hidden = !recording;
-  byId("toggle-record").textContent = recording ? "收起录入" : "录入结果";
-  byId("toggle-record").setAttribute("aria-expanded",String(recording));
-  if (recording) { configureEditor(); byId("model").focus(); }
-});
+byId("record-dataset").addEventListener("change",configureRecord);
 byId("model").addEventListener("change",fillRecord);
 byId("cohort").addEventListener("change",fillRecord);
-byId("record-form").addEventListener("submit",event=>{
+form.addEventListener("submit",event=>{
   event.preventDefault();
-  const model = byId("model").value;
-  if (metricView === "original") {
-    const tp = byId("tp").valueAsNumber, fp = byId("fp").valueAsNumber;
-    const threshold = byId("threshold").value ? byId("threshold").valueAsNumber : null;
-    if (!validInt(tp,0,600) || !validInt(fp,0,600)) {
-      showFeedback("检出与误报必须是 0 到 600 的整数。",true);
-      return;
-    }
-    state.original[model] = {tp,fp,threshold};
+  const key = byId("model").value;
+  if (byId("record-dataset").value === "original") {
+    state.original[key] = {
+      tp:byId("tp").valueAsNumber, fp:byId("fp").valueAsNumber,
+      threshold:byId("threshold").value ? byId("threshold").valueAsNumber : null,
+    };
   } else {
-    const total = byId("cohort-total").valueAsNumber, fp = byId("cohort-fp").valueAsNumber;
-    if (!validInt(total,1,Number.MAX_SAFE_INTEGER) || !validInt(fp,0,total)) {
-      showFeedback("样本数应大于 0，误报数应为 0 到样本数之间的整数。",true);
+    const total = byId("cohort-total").valueAsNumber;
+    const fp = byId("cohort-fp").valueAsNumber;
+    if (!Number.isSafeInteger(total) || !Number.isSafeInteger(fp) || fp > total) {
+      setFeedback("invalidFalsePositives");
       return;
     }
-    state.extended[model] = {...state.extended[model], [byId("cohort").value]:{total,fp}};
+    state.extended[key] = {...state.extended[key], [byId("cohort").value]:{total,fp}};
   }
-  const saved = saveState();
-  drawMetrics(metricView);
-  showStage(currentStage);
-  showFeedback(saved ? modelLabel(model)+" 的验证记录已保存。" : "本次已显示。浏览器未允许本地保存。",!saved);
+  save();
 });
-showStage(currentStage);
-drawDataset(datasetView);
-drawMetrics(metricView);
+for (const control of document.querySelectorAll("[data-handoff]")) {
+  control.checked = state[control.dataset.handoff] === true;
+  control.addEventListener("change",()=>{
+    state[control.dataset.handoff] = control.checked;
+    save();
+  });
+}
+configureRecord();
+
+const languageButtons = document.querySelectorAll("[data-language]");
+function translatePage() {
+  document.documentElement.lang = language;
+  document.title = "URLGuard · " + t("title");
+  for (const el of document.querySelectorAll("[data-text]")) el.textContent = t(el.dataset.text);
+  for (const el of document.querySelectorAll("[data-label]")) el.setAttribute("aria-label",t(el.dataset.label));
+  for (const button of languageButtons) button.setAttribute("aria-pressed",String(button.dataset.language === language));
+  for (const [id, markup] of [
+    ["overview",overview()], ["normal-detail",detailTable(normalGroups,false)],
+    ["phishing-detail",detailTable(phishingGroups,true)],
+    ["hybrid-results",hybridTable()],
+  ]) {
+    const pane = byId(id);
+    const scrollLeft = pane.scrollLeft;
+    pane.innerHTML = markup;
+    pane.scrollLeft = scrollLeft;
+  }
+  byId("hybrid-thresholds").replaceChildren(...hybridMethods.map(([method, name]) => {
+    const {ordinary_thresholds:ordinary, high_thresholds:high} = hybrids[method];
+    const line = document.createElement("p");
+    line.className = "fine";
+    line.textContent = t(name)+" + "+t("rules")+" · "+t("ordinaryThresholds")+" "+ordinary[method].toFixed(4)+
+      " / "+ordinary.manual_rules+" · "+t("highThresholds")+" "+high[method].toFixed(2)+" / "+high.manual_rules;
+    return line;
+  }));
+  for (const option of byId("model").options) {
+    const model = legacyMethods.find(item=>item.previous === option.value);
+    option.textContent = model.previous + " · " + t(model.label);
+  }
+  for (const option of byId("cohort").options) {
+    const [, label] = savedGroups.find(([id])=>id === option.value);
+    option.textContent = t(label);
+  }
+  setFeedback(feedback);
+}
+for (const button of languageButtons) {
+  button.addEventListener("click",()=>{
+    if (language === button.dataset.language) return;
+    language = button.dataset.language;
+    try { localStorage.setItem(languageKey,language); } catch {}
+    translatePage();
+  });
+}
+translatePage();
 </script>
 </body>
 </html>

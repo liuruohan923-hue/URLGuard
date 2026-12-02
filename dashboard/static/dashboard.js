@@ -6,6 +6,8 @@ const input = byId("url");
 const submit = byId("submit");
 const errorBox = byId("scan-error");
 const results = byId("results");
+const modeControl = byId("scan-mode");
+const methodsGrid = results.querySelector(".methods");
 const hero = document.querySelector(".hero");
 const highlight = byId("highlighted-url");
 const featureList = byId("feature-list");
@@ -23,6 +25,8 @@ const selectors = {
   rf: byId("version-rf"),
 };
 const kinds = Object.keys(selectors);
+const modeLabels = { vote: "voteMode", rf_rules: "rfMode", lr_rules: "lrMode" };
+const hybridKinds = { rf_rules: ["rules", "rf"], lr_rules: ["rules", "lr"] };
 const methodCards = Object.fromEntries(
   kinds.map((kind) => [kind, document.querySelector(`[data-method="${kind}"]`)]),
 );
@@ -44,10 +48,17 @@ const messages = {
     examples: "试用示例",
     normalExample: "正常链接",
     suspiciousExample: "可疑链接",
+    modeLabel: "检测模式",
+    voteMode: "三方法投票",
+    rfMode: "随机森林 + 人工规则",
+    lrMode: "逻辑回归 + 人工规则",
     results: "检测结果",
     waiting: "等待检测",
     suspicious: "疑似钓鱼",
     notFlagged: "未判为钓鱼",
+    alert: "自动报警",
+    review: "存疑待复核",
+    low_risk: "低风险",
     votes: (count) => `${count} / 3 判为钓鱼`,
     rules: "人工规则",
     lr: "逻辑回归",
@@ -56,8 +67,9 @@ const messages = {
     lrVersion: "逻辑回归版本",
     rfVersion: "随机森林版本",
     ruleScore: "规则分数",
-    probability: "钓鱼概率",
+    probability: "模型分数",
     threshold: "阈值",
+    highThreshold: "高阈值",
     flagged: "判为钓鱼",
     belowThreshold: "低于阈值",
     featuresTitle: "URL 特征拆解",
@@ -83,6 +95,7 @@ const messages = {
       url_scheme: "请输入有效的 HTTP 或 HTTPS 网址。",
       invalid_request: "请提交有效的检测请求。",
       invalid_versions: "请选择每种检测方法的有效版本。",
+      invalid_mode: "请选择有效的检测模式。",
       scan_failed: "检测失败，请重试。",
       service_unavailable: "检测服务暂不可用，请重试。",
     },
@@ -121,10 +134,17 @@ const messages = {
     examples: "Try an example",
     normalExample: "Normal URL",
     suspiciousExample: "Suspicious URL",
+    modeLabel: "Detection mode",
+    voteMode: "Three-method vote",
+    rfMode: "Random forest + manual rules",
+    lrMode: "Logistic regression + manual rules",
     results: "Scan Results",
     waiting: "Awaiting scan",
     suspicious: "Suspected phishing",
     notFlagged: "Not flagged",
+    alert: "Automatic alert",
+    review: "Needs review",
+    low_risk: "Low risk",
     votes: (count) => `${count} / 3 flagged`,
     rules: "Manual Rules",
     lr: "Logistic Regression",
@@ -133,8 +153,9 @@ const messages = {
     lrVersion: "Logistic regression version",
     rfVersion: "Random forest version",
     ruleScore: "Rule score",
-    probability: "Phishing probability",
+    probability: "Model score",
     threshold: "Threshold",
+    highThreshold: "High threshold",
     flagged: "Flagged",
     belowThreshold: "Below threshold",
     featuresTitle: "URL Features",
@@ -160,6 +181,7 @@ const messages = {
       url_scheme: "Enter a valid HTTP or HTTPS URL.",
       invalid_request: "Submit a valid scan request.",
       invalid_versions: "Select a valid version for each detection method.",
+      invalid_mode: "Select a valid detection mode.",
       scan_failed: "The scan failed. Try again.",
       service_unavailable: "The scan service is temporarily unavailable. Try again.",
     },
@@ -243,7 +265,22 @@ function percent(number) {
 
 function classification(result) {
   const copy = messages[language];
+  if (result.decision) return copy[result.decision];
   return result.phishing ? copy.suspicious : copy.notFlagged;
+}
+
+function verdictTone(result) {
+  if (!result) return "neutral";
+  if (result.decision === "review") return "clue";
+  return result.phishing ? "rule" : "low";
+}
+
+function scanMode(scan) {
+  return scan.mode ?? "vote";
+}
+
+function activeKinds(mode) {
+  return Object.hasOwn(hybridKinds, mode) ? hybridKinds[mode] : kinds;
 }
 
 function featureValue(key, value) {
@@ -256,12 +293,9 @@ function chosenVersions() {
   return Object.fromEntries(kinds.map((kind) => [kind, selectors[kind].value]));
 }
 
-function setVersions(scan) {
-  for (const kind of kinds) selectors[kind].value = scan.methods[kind].version;
-}
-
-function sameVersions(scan, versions) {
-  return kinds.every((kind) => scan.methods[kind].version === versions[kind]);
+function matchesChoice(scan, mode, versions) {
+  return scanMode(scan) === mode && (mode !== "vote" ||
+    kinds.every((kind) => scan.methods[kind].version === versions[kind]));
 }
 
 function animateIn(element, className) {
@@ -312,15 +346,21 @@ function setBusy(busy) {
 
 function renderResults(data, keepFeature = false, animate = true) {
   const copy = messages[language];
+  const isHybrid = modeControl.value !== "vote";
+  const visibleKinds = activeKinds(modeControl.value);
+  methodsGrid.dataset.hybrid = String(isHybrid);
   latest = data;
   if (!keepFeature || !data) selectedFeature = null;
-  verdict.dataset.tone = data ? (data.phishing ? "rule" : "low") : "neutral";
+  verdict.dataset.tone = verdictTone(data);
   verdictLabel.textContent = data ? classification(data) : copy.waiting;
-  votesLabel.hidden = !data;
-  if (data) votesLabel.textContent = copy.votes(data.votes);
+  votesLabel.hidden = !data || isHybrid;
+  if (!votesLabel.hidden) votesLabel.textContent = copy.votes(data.votes);
 
   for (const kind of kinds) {
     const card = methodCards[kind];
+    card.hidden = !visibleKinds.includes(kind);
+    card.querySelector(".version").hidden = isHybrid;
+    card.querySelector(".fixed-version").hidden = !isHybrid;
     const score = card.querySelector(".metric strong");
     const threshold = card.querySelector(".threshold");
     const label = card.querySelector(".method-state");
@@ -340,6 +380,9 @@ function renderResults(data, keepFeature = false, animate = true) {
 
     score.textContent = format(method.score);
     threshold.textContent = `${copy.threshold} ${format(method.threshold)}`;
+    if (method.high_threshold !== undefined) {
+      threshold.textContent += ` · ${copy.highThreshold} ${format(method.high_threshold)}`;
+    }
     label.textContent = method.phishing ? copy.flagged : copy.belowThreshold;
     label.hidden = false;
     card.dataset.tone = method.phishing ? "rule" : "low";
@@ -410,20 +453,26 @@ function readHistory() {
   try {
     const entries = JSON.parse(localStorage.getItem(historyKey) || "[]");
     if (!Array.isArray(entries)) return [];
-    return entries.filter(({ scan, scannedAt } = {}) =>
-      typeof scan?.url === "string" && Number.isFinite(scannedAt)
-      && kinds.every((kind) => typeof scan.methods?.[kind]?.version === "string")
-      && Array.isArray(scan.features) && Array.isArray(scan.parts));
+    return entries.filter((entry) => {
+      const scan = entry?.scan;
+      if (typeof scan?.url !== "string" || !Number.isFinite(entry.scannedAt)) return false;
+      const mode = scanMode(scan);
+      return Object.hasOwn(modeLabels, mode)
+        && (mode === "vote" || ["alert", "review", "low_risk"].includes(scan.decision))
+        && activeKinds(mode).every((kind) => typeof scan.methods?.[kind]?.version === "string")
+        && Array.isArray(scan.features) && Array.isArray(scan.parts);
+    });
   } catch {
     return [];
   }
 }
 
 function remember(scan) {
-  const versions = Object.fromEntries(kinds.map((kind) => [kind, scan.methods[kind].version]));
+  const mode = scanMode(scan);
+  const versions = Object.fromEntries(activeKinds(mode).map((kind) => [kind, scan.methods[kind].version]));
   savedHistory = [
     { scan, scannedAt: Date.now() },
-    ...savedHistory.filter((item) => item.scan.url !== scan.url || !sameVersions(item.scan, versions)),
+    ...savedHistory.filter((item) => item.scan.url !== scan.url || !matchesChoice(item.scan, mode, versions)),
   ].slice(0, maxHistory);
 
   for (let count = savedHistory.length; count > 0; count = Math.floor(count / 2)) {
@@ -457,11 +506,13 @@ function renderHistory() {
     const address = node("code", null, scan.url);
     address.dir = "ltr";
     address.title = scan.url;
-    const versions = kinds.map((kind) => `${copy[kind]} ${scan.methods[kind].version}`).join(" · ");
-    title.append(address, node("span", "history-versions", versions));
+    const mode = scanMode(scan);
+    const versions = activeKinds(mode).map((kind) => `${copy[kind]} ${scan.methods[kind].version}`).join(" · ");
+    const summary = mode === "vote" ? versions : `${copy[modeLabels[mode]]} · v3`;
+    title.append(address, node("span", "history-versions", summary));
 
     const status = node("span", "history-result");
-    status.dataset.tone = scan.phishing ? "rule" : "low";
+    status.dataset.tone = verdictTone(scan);
     const dot = node("i", "state-dot");
     dot.setAttribute("aria-hidden", "true");
     status.append(dot, classification(scan));
@@ -483,7 +534,10 @@ function restore(scan) {
   setBusy(false);
   showError("");
   input.value = scan.url;
-  setVersions(scan);
+  modeControl.value = scanMode(scan);
+  if (modeControl.value === "vote") {
+    for (const kind of kinds) selectors[kind].value = scan.methods[kind].version;
+  }
   renderResults(scan);
   switchView(false, verdict);
 }
@@ -498,7 +552,8 @@ async function runScan(value) {
     input.focus();
     return;
   }
-  const versions = chosenVersions();
+  const mode = modeControl.value;
+  const versions = mode === "vote" ? chosenVersions() : undefined;
   const controller = new AbortController();
   pending = { controller, url };
   const keepFeature = latest?.url === url;
@@ -509,13 +564,13 @@ async function runScan(value) {
     const response = await fetch("/api/scan", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ url, versions }),
+      body: JSON.stringify({ url, mode, versions }),
       signal: controller.signal,
     });
     const result = await response.json();
     if (pending?.controller !== controller) return;
     if (!response.ok) {
-      if (latest && !sameVersions(latest, versions)) renderResults(null);
+      if (latest && !matchesChoice(latest, mode, versions)) renderResults(null);
       showError(result.code ?? "scan_failed", {
         invalidInput: result.code?.startsWith("url_"),
         limit: result.limit,
@@ -526,7 +581,7 @@ async function runScan(value) {
     remember(result);
   } catch (error) {
     if (error.name === "AbortError" || pending?.controller !== controller) return;
-    if (latest && !sameVersions(latest, versions)) renderResults(null);
+    if (latest && !matchesChoice(latest, mode, versions)) renderResults(null);
     showError("service_unavailable");
   } finally {
     if (pending?.controller === controller) {
@@ -547,10 +602,12 @@ for (const button of document.querySelectorAll("[data-example]")) {
     runScan(input.value);
   });
 }
-for (const selector of Object.values(selectors)) {
+for (const selector of [modeControl, ...Object.values(selectors)]) {
   selector.addEventListener("change", () => {
     const url = input.value.trim();
-    if (pending?.url === url || latest?.url === url) {
+    const rerun = pending?.url === url || latest?.url === url;
+    if (selector === modeControl) renderResults(null);
+    if (rerun) {
       runScan(url);
     } else {
       pending?.controller.abort();
