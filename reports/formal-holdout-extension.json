@@ -1,0 +1,414 @@
+{
+  "run_at": "2026-12-02T20:56:32+08:00",
+  "freeze_sha256": "398cf1397ac17c3654fe7f3ae774e8767cc14c767adef9a801269dcb8dda424f",
+  "validation_report_sha256": "2434a0014d4949e232809af705871f02d6c23345aea7dea0e10c2406a7dc0237",
+  "original_status": "awaiting_original_holdout_file",
+  "holdout_pairwise_overlap": null,
+  "audits": {
+    "extension": {
+      "sha256": "859eb3156eef1e6b912666b6b487fd6742119a84975644bcd0927216e7371d45",
+      "site_groups": 227,
+      "against_development": {
+        "data/member2-v1/train.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/member2-v1/val.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/ext/train_ext.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/ext/val_ext.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/mixed-pages-6000/train_mixed.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/mixed-pages-6000/val_mixed.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        },
+        "data/external-validation-1000/val_external.csv": {
+          "exact_url": 0,
+          "canonical_url": 0,
+          "site_group": 0
+        }
+      }
+    }
+  },
+  "results": {
+    "extension": {
+      "rows": 341,
+      "methods": {
+        "ai_v1_rf": {
+          "false_positives": 289,
+          "normal": 341,
+          "fpr": 0.8475073313782991,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 153,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 21,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 92,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 23,
+              "normal": 23
+            }
+          }
+        },
+        "ai_v1_lr": {
+          "false_positives": 255,
+          "normal": 341,
+          "fpr": 0.7478005865102639,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 131,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 32,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 70,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 22,
+              "normal": 23
+            }
+          }
+        },
+        "ai_v2_rf": {
+          "false_positives": 28,
+          "normal": 341,
+          "fpr": 0.08211143695014662,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 10,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 0,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 5,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 13,
+              "normal": 23
+            }
+          }
+        },
+        "ai_v2_lr": {
+          "false_positives": 8,
+          "normal": 341,
+          "fpr": 0.02346041055718475,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 0,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 1,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 4,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 3,
+              "normal": 23
+            }
+          }
+        },
+        "ai_v3_rf": {
+          "false_positives": 24,
+          "normal": 341,
+          "fpr": 0.07038123167155426,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 13,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 0,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 5,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 6,
+              "normal": 23
+            }
+          }
+        },
+        "ai_v3_lr": {
+          "false_positives": 18,
+          "normal": 341,
+          "fpr": 0.05278592375366569,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 8,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 3,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 3,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 4,
+              "normal": 23
+            }
+          }
+        },
+        "rule_v1": {
+          "false_positives": 14,
+          "normal": 341,
+          "fpr": 0.04105571847507331,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 5,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 0,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 0,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 9,
+              "normal": 23
+            }
+          }
+        },
+        "rule_v2": {
+          "false_positives": 1,
+          "normal": 341,
+          "fpr": 0.002932551319648094,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 0,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 0,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 0,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 1,
+              "normal": 23
+            }
+          }
+        },
+        "rule_v3": {
+          "false_positives": 1,
+          "normal": 341,
+          "fpr": 0.002932551319648094,
+          "by_page_type": {
+            "change_password": {
+              "false_positives": 0,
+              "normal": 154
+            },
+            "homepage": {
+              "false_positives": 0,
+              "normal": 71
+            },
+            "login": {
+              "false_positives": 0,
+              "normal": 93
+            },
+            "non_root_untyped": {
+              "false_positives": 1,
+              "normal": 23
+            }
+          }
+        }
+      },
+      "hybrids": {
+        "random_forest": {
+          "overall": {
+            "alert": {
+              "phishing": 0,
+              "normal": 4
+            },
+            "review": {
+              "phishing": 0,
+              "normal": 20
+            },
+            "low_risk": {
+              "phishing": 0,
+              "normal": 317
+            }
+          },
+          "by_page_type": {
+            "change_password": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 13
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 141
+              }
+            },
+            "homepage": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 71
+              }
+            },
+            "login": {
+              "alert": {
+                "phishing": 0,
+                "normal": 2
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 3
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 88
+              }
+            },
+            "non_root_untyped": {
+              "alert": {
+                "phishing": 0,
+                "normal": 2
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 4
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 17
+              }
+            }
+          }
+        },
+        "logistic_regression": {
+          "overall": {
+            "alert": {
+              "phishing": 0,
+              "normal": 0
+            },
+            "review": {
+              "phishing": 0,
+              "normal": 19
+            },
+            "low_risk": {
+              "phishing": 0,
+              "normal": 322
+            }
+          },
+          "by_page_type": {
+            "change_password": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 8
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 146
+              }
+            },
+            "homepage": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 3
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 68
+              }
+            },
+            "login": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 3
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 90
+              }
+            },
+            "non_root_untyped": {
+              "alert": {
+                "phishing": 0,
+                "normal": 0
+              },
+              "review": {
+                "phishing": 0,
+                "normal": 5
+              },
+              "low_risk": {
+                "phishing": 0,
+                "normal": 18
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
