@@ -1,0 +1,97 @@
+{
+  "frozen_at": "2026-12-02T20:55:11+08:00",
+  "code_snapshot": "68a85bb6d7bcd6ad138d5bbbf10f8cedcc594a28",
+  "validation_report_sha256": "2434a0014d4949e232809af705871f02d6c23345aea7dea0e10c2406a7dc0237",
+  "psl_sha256": "e2ec22b08f0ea2104c850e8d52be113ec3729621696356b7436e96ca67ec6837",
+  "development_csv_sha256": {
+    "data/member2-v1/train.csv": "68ffd895bf102f3b37a4ae32aa980431b873b201a3e8abec1ecce5f1ab126ac2",
+    "data/member2-v1/val.csv": "c97b7b6fd17eae592524545754e76e37e52c6814dac5b8aee7eedfaf42d0ae9c",
+    "data/ext/train_ext.csv": "add83f7deb8f4236112bcefb5fe5dda101b3e74437ce215c74c02781d8e07e1e",
+    "data/ext/val_ext.csv": "e19e9d497ea9df345ff27f3faa094040d290e4ca911f78505e22d7de843a4aef",
+    "data/mixed-pages-6000/train_mixed.csv": "8049a512deeb7063772540d6711c6aeadb3d4e740ec0b757ddf7957022bb6b50",
+    "data/mixed-pages-6000/val_mixed.csv": "ba2b94840ebc6594234a2cd55d2a52a7c27760ac041850f0146fdf4dd225848b",
+    "data/external-validation-1000/val_external.csv": "84b7e16415360ca76152351dd23e45d571aa80d80aa3c2cc5cbeb7e2b7bef2fc"
+  },
+  "methods": {
+    "ai_v1_rf": {
+      "threshold": 0.5976774050602696,
+      "artifact_sha256": "920e05aae0608785a7c2e1f5f6360090d578d18cab764bb94071afaa33255fe4"
+    },
+    "ai_v1_lr": {
+      "threshold": 0.6304433688490793,
+      "artifact_sha256": "72b7bb8935c1235c7105cb7459861a55261bc65a9413ae83c992fb580d8c9036"
+    },
+    "ai_v2_rf": {
+      "threshold": 0.5074144840463128,
+      "artifact_sha256": "18e63b22fcdbb391f4e33dd7acf301898d80522feddeef77509e4cbaec06b610"
+    },
+    "ai_v2_lr": {
+      "threshold": 0.5518707315920355,
+      "artifact_sha256": "a77b179416c89b2156b52563e87870a129324ceb3d816b66f191c80456f9f762"
+    },
+    "ai_v3_rf": {
+      "threshold": 0.47682234694590575,
+      "artifact_sha256": "53db08e3322630237eba42943eb6447ff723d53ea0ac7edf548994b5f1a125ec"
+    },
+    "ai_v3_lr": {
+      "threshold": 0.48139927160627277,
+      "artifact_sha256": "702d0b319a06c7bbc6576096d9cbe337b70639a0a0c39f5cb35428c3ba39f964"
+    },
+    "rule_v1": {
+      "threshold": 20.0,
+      "artifact_sha256": "4f4b00e4cde8484c73eac51053fdc2a2196c5d5c5a1045acd070c113a8a2a320"
+    },
+    "rule_v2": {
+      "threshold": 20.0,
+      "artifact_sha256": "193d9db28b21d59e0d676505a8b39f66c6293b2f78b34399a87bb1c72b9623d8"
+    },
+    "rule_v3": {
+      "threshold": 20.0,
+      "artifact_sha256": "80daac336dd60f707a2f5ee4da26a787d906d15e7bebc5bb35c57efac76b33e1"
+    }
+  },
+  "hybrids": {
+    "random_forest": {
+      "ordinary_thresholds": {
+        "random_forest": 0.47682234694590575,
+        "manual_rules": 20.0
+      },
+      "high_thresholds": {
+        "random_forest": 0.8,
+        "manual_rules": 60
+      }
+    },
+    "logistic_regression": {
+      "ordinary_thresholds": {
+        "logistic_regression": 0.48139927160627277,
+        "manual_rules": 20.0
+      },
+      "high_thresholds": {
+        "logistic_regression": 0.8,
+        "manual_rules": 60
+      }
+    }
+  },
+  "original_expected_labels": {
+    "0": 600,
+    "1": 600
+  },
+  "extension": {
+    "sha256": "859eb3156eef1e6b912666b6b487fd6742119a84975644bcd0927216e7371d45",
+    "metadata_sha256": "e67b98d8e23fb0bd065e0843e10d2406b2d73763eb993fd47229fd7bc7243925",
+    "normal": 341,
+    "site_groups": 227,
+    "by_page_type": {
+      "non_root_untyped": 23,
+      "change_password": 154,
+      "login": 93,
+      "homepage": 71
+    }
+  },
+  "metrics_policy": {
+    "original": "binary confusion matrix and three-way hybrid outcomes with review separate",
+    "extension": "false positives and three-way hybrid outcomes by benign page type",
+    "overlap": "require zero exact URL, canonical URL, and PSL registrable website-group overlap with all development and external files"
+  },
+  "tuning_on_holdout": false
+}
